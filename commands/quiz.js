@@ -222,6 +222,114 @@ function generatedQuestion(catId) {
             const n = randInt(2, 20);
             return { q: `Quanto é ${n}³ (${n} ao cubo)?`, a: [String(n ** 3)] };
         }
+        case 'esportes': {
+            const items = [
+                ['Quantos jogadores formam uma equipe de basquete em quadra?', ['5', 'cinco']],
+                ['Em qual esporte se disputa Wimbledon?', ['tenis', 'tênis']],
+                ['Quantos anéis aparecem no símbolo olímpico?', ['5', 'cinco']],
+                ['Qual país sediou a Copa do Mundo de futebol de 2014?', ['brasil']],
+                ['Em qual esporte se usa um puck?', ['hoquei no gelo', 'hóquei no gelo', 'hockey']],
+                ['Quantos pontos vale uma cesta dentro do arco no basquete?', ['2', 'dois']],
+                ['Qual modalidade combina natação, ciclismo e corrida?', ['triatlo']],
+                ['Em qual esporte se usa uma bola oval e touchdowns?', ['futebol americano']],
+                ['Qual é a distância oficial de uma maratona, em quilômetros (aprox.)?', ['42,195', '42.195', '42 km', '42']],
+                ['Qual peça do xadrez se move em forma de L?', ['cavalo']],
+                ['Quantos jogadores de cada equipe ficam em campo no futebol?', ['11', 'onze']],
+                ['Qual esporte é associado ao Tour de France?', ['ciclismo']]
+            ];
+            const [q, a] = items[randInt(0, items.length - 1)];
+            return { q, a };
+        }
+        case 'ciencias': {
+            const items = [
+                ['Qual é o processo em que a água líquida passa para vapor?', ['evaporacao', 'evaporação']],
+                ['Qual órgão filtra o sangue e produz urina?', ['rins', 'rim']],
+                ['Qual é o satélite natural da Terra?', ['lua']],
+                ['Qual força nos mantém sobre a superfície terrestre?', ['gravidade']],
+                ['Que parte da célula contém a maior parte do DNA?', ['nucleo', 'núcleo']],
+                ['Qual vitamina o corpo pode produzir com ajuda da luz solar?', ['vitamina d', 'd']],
+                ['Como se chama a passagem do estado sólido diretamente para o gasoso?', ['sublimacao', 'sublimação']],
+                ['Qual é a unidade básica da vida?', ['celula', 'célula']],
+                ['Qual gás as plantas absorvem na fotossíntese?', ['dioxido de carbono', 'dióxido de carbono', 'co2']],
+                ['Qual é o pH considerado neutro em condições comuns?', ['7', 'sete']],
+                ['Que nome recebe o estudo dos seres vivos?', ['biologia']],
+                ['Como se chama o processo de transformação dos alimentos em nutrientes absorvíveis?', ['digestao', 'digestão']]
+            ];
+            const [q, a] = items[randInt(0, items.length - 1)];
+            return { q, a };
+        }
+        case 'historia': {
+            const items = [
+                ['Em que ano foi proclamada a Independência do Brasil?', ['1822']],
+                ['Quem assinou a Lei Áurea no Brasil?', ['princesa isabel', 'isabel']],
+                ['Qual civilização construiu as pirâmides de Gizé?', ['egipcia', 'egípcia', 'egipcios', 'egípcios']],
+                ['Em que ano começou a Primeira Guerra Mundial?', ['1914']],
+                ['Qual líder sul-africano se tornou símbolo da luta contra o apartheid?', ['nelson mandela', 'mandela']],
+                ['Qual cidade antiga é associada à democracia clássica grega?', ['atenas']],
+                ['Em que ano ocorreu a Proclamação da República no Brasil?', ['1889']],
+                ['Qual navegador chegou à Índia por via marítima contornando a África em 1498?', ['vasco da gama']],
+                ['Qual povo antigo é associado à fundação de Roma segundo a tradição?', ['romanos', 'roma']],
+                ['Qual revolução começou na Rússia em 1917 e levou os bolcheviques ao poder?', ['revolucao russa', 'revolução russa']],
+                ['Qual documento inglês de 1215 limitou o poder do rei João?', ['magna carta']],
+                ['Qual civilização construiu Machu Picchu?', ['inca', 'incas']]
+            ];
+            const [q, a] = items[randInt(0, items.length - 1)];
+            return { q, a };
+        }
+        case 'geografia': {
+            const items = [
+                ['Qual é a capital de Portugal?', ['lisboa']],
+                ['Qual é o maior continente em área?', ['asia', 'ásia']],
+                ['Qual linha imaginária divide a Terra em hemisférios Norte e Sul?', ['equador', 'linha do equador']],
+                ['Qual é a capital do estado do Amazonas?', ['manaus']],
+                ['Em qual país fica a cidade de Kyoto?', ['japao', 'japão']],
+                ['Em qual continente fica o deserto do Saara?', ['africa', 'áfrica']],
+                ['Qual cadeia montanhosa inclui o Aconcágua?', ['andes', 'cordilheira dos andes']],
+                ['Qual é a capital do estado de Pernambuco?', ['recife']],
+                ['Qual mar fica entre a Europa e o norte da África?', ['mar mediterraneo', 'mediterraneo', 'mar mediterrâneo', 'mediterrâneo']],
+                ['Qual país tem as cidades de Oslo e Bergen?', ['noruega']],
+                ['Qual é a capital da Nova Zelândia?', ['wellington']],
+                ['Qual oceano fica entre a África e a Austrália?', ['indico', 'índico']]
+            ];
+            const [q, a] = items[randInt(0, items.length - 1)];
+            return { q, a };
+        }
+        case 'anime': {
+            const items = [
+                ['Qual é o nome do capitão dos Chapéus de Palha em One Piece?', ['monkey d luffy', 'luffy']],
+                ['Em Naruto, qual é o nome da raposa selada dentro de Naruto?', ['kurama']],
+                ['Qual é o nome do protagonista de Death Note?', ['light yagami', 'light']],
+                ['Em Pokémon, qual tipo é eficaz contra Pokémon de água?', ['eletrico', 'elétrico']],
+                ['Qual jogo de construção tem Creepers e Endermen?', ['minecraft']],
+                ['Qual personagem de Overwatch usa arco e flechas e é irmão de Genji?', ['hanzo']],
+                ['Qual é o nome da escola de magia em Harry Potter?', ['hogwarts']],
+                ['Em The Legend of Zelda, qual é o nome do herói controlado pelo jogador?', ['link']],
+                ['Qual personagem de Dragon Ball é o príncipe dos Saiyajins?', ['vegeta']],
+                ['Qual jogo tático 5 contra 5 é desenvolvido pela Riot Games?', ['valorant']],
+                ['Qual anime acompanha Tanjiro Kamado?', ['demon slayer', 'kimetsu no yaiba']],
+                ['Qual é o nome do encanador protagonista dos jogos da Nintendo?', ['mario']]
+            ];
+            const [q, a] = items[randInt(0, items.length - 1)];
+            return { q, a };
+        }
+        case 'tecnologia': {
+            const items = [
+                ['Qual linguagem é usada para estilizar páginas web?', ['css']],
+                ['Qual protocolo seguro costuma aparecer como HTTPS?', ['https', 'hypertext transfer protocol secure']],
+                ['Qual é a extensão comum de arquivos JavaScript?', ['.js', 'js']],
+                ['Como se chama a memória volátil temporária do computador?', ['ram', 'memoria ram', 'memória ram']],
+                ['Qual sistema operacional móvel é desenvolvido pelo Google?', ['android']],
+                ['Qual linguagem é usada para consultas em bancos relacionais?', ['sql']],
+                ['O que significa a sigla URL?', ['uniform resource locator']],
+                ['Qual dispositivo encaminha pacotes entre redes?', ['roteador', 'router']],
+                ['Qual empresa desenvolve o sistema operacional macOS?', ['apple']],
+                ['Qual serviço é conhecido por hospedar repositórios Git?', ['github', 'git hub']],
+                ['Qual unidade mede frequência?', ['hertz', 'hz', 'gigahertz', 'ghz']],
+                ['Qual linguagem estrutura o conteúdo de uma página web?', ['html']]
+            ];
+            const [q, a] = items[randInt(0, items.length - 1)];
+            return { q, a };
+        }
         case 'geral': {
             const facts = [
                 ['Qual é a capital do Chile?', ['santiago']],
@@ -275,7 +383,8 @@ function generatedQuestion(catId) {
                 ['Quem escreveu “A Hora da Estrela”?', ['clarice lispector']],
                 ['Quem escreveu “Capitães da Areia”?', ['jorge amado']]
             ];
-            return items[randInt(0, items.length - 1)].slice().map((x) => x);
+            const [q, a] = items[randInt(0, items.length - 1)];
+            return { q, a };
         }
         case 'musica': {
             const items = [
@@ -373,30 +482,30 @@ function resolveCategory(input) {
     return null;
 }
 
+function questionKey(catId, item) {
+    return `${catId}:${norm(item.q)}`;
+}
+
 function pickQuestion(catId, used) {
     const pool = BANK[catId] || BANK.geral;
 
-    // Categorias com geração dinâmica têm um número praticamente ilimitado
-    // de combinações. O texto da pergunta é usado para evitar repetições.
-    if (typeof generatedQuestion === 'function') {
-        for (let attempt = 0; attempt < 30; attempt += 1) {
-            const generated = generatedQuestion(catId);
-            if (generated && generated.q && generated.a?.length) {
-                const key = `${catId}:generated:${generated.q}`;
-                if (!used.has(key)) {
-                    used.add(key);
-                    return generated;
-                }
-            }
+    // Uma chave normalizada por texto impede repetição entre perguntas fixas
+    // e geradas, sem limpar o histórico quando o banco se esgota.
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+        const generated = generatedQuestion(catId);
+        if (!generated || !generated.q || !generated.a?.length) break;
+        const key = questionKey(catId, generated);
+        if (!used.has(key)) {
+            used.add(key);
+            return generated;
         }
     }
 
-    const available = pool.filter((_, i) => !used.has(`${catId}:${i}`));
-    const list = available.length ? available : pool;
-    if (!available.length) used.clear();
-    const item = list[Math.floor(Math.random() * list.length)];
-    const idx = pool.indexOf(item);
-    if (idx >= 0) used.add(`${catId}:${idx}`);
+    const available = pool.filter((item) => !used.has(questionKey(catId, item)));
+    if (!available.length) return null;
+
+    const item = available[Math.floor(Math.random() * available.length)];
+    used.add(questionKey(catId, item));
     return item;
 }
 
@@ -559,6 +668,10 @@ function startCollector(channel, session) {
             session.round += 1;
             session.reward = rewardAmount();
             const item = pickQuestion(session.catId, session.used);
+            if (!item) {
+                await endSession(channel, session, 'exhausted');
+                return;
+            }
             session.answers = item.a;
             session.currentQ = item.q;
 
@@ -650,6 +763,9 @@ module.exports = {
 
         const used = new Set();
         const item = pickQuestion(catId, used);
+        if (!item) {
+            return message.reply('❌ Não há perguntas disponíveis nesta categoria no momento.');
+        }
         const session = {
             catId,
             channelId: message.channel.id,
