@@ -397,7 +397,8 @@ function generatedQuestion(catId) {
                 ['Qual instrumento de sopro é feito tradicionalmente de metal e tem bocal?', ['trompete']],
                 ['Qual é o nome da pessoa que compõe músicas?', ['compositor', 'compositora']]
             ];
-            return items[randInt(0, items.length - 1)].slice().map((x) => x);
+            const [q, a] = items[randInt(0, items.length - 1)];
+            return { q, a };
         }
         case 'cinema': {
             const items = [
@@ -487,7 +488,7 @@ function questionKey(catId, item) {
 }
 
 function pickQuestion(catId, used) {
-    const pool = BANK[catId] || BANK.geral;
+    const pool = BANK[catId] || [];
 
     // Uma chave normalizada por texto impede repetição entre perguntas fixas
     // e geradas, sem limpar o histórico quando o banco se esgota.
