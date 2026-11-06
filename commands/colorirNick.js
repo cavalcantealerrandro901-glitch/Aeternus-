@@ -56,6 +56,8 @@ module.exports = {
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
 
     async executeSlash(interaction) {
+        return interaction.reply({ content: '🎨 O sistema Colorir Nick está desativado por tempo indeterminado.', flags: MessageFlags.Ephemeral });
+
         if (!interaction.inGuild()) {
             return interaction.reply({ content: '❌ Use este comando dentro de um servidor.', flags: MessageFlags.Ephemeral });
         }
