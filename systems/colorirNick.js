@@ -244,31 +244,13 @@ async function rebuildRolesOnStartup(client) {
     if (rebuiltGuilds) console.log(`[colorirNick] Inicialização concluída em ${rebuiltGuilds} servidor(es).`);
 }
 
-function setup(client) {
-    const previous = global.__aeternusColorNickHandlers;
-    if (previous?.client) {
-        previous.client.removeListener('messageReactionAdd', previous.add);
-        previous.client.removeListener('messageReactionRemove', previous.remove);
-    }
-
-    const add = (reaction, user) => handleAdd(reaction, user).catch((error) => {
-        console.warn('[colorirNick] reaction add:', error.message);
-    });
-    const remove = (reaction, user) => handleRemove(reaction, user).catch((error) => {
-        console.warn('[colorirNick] reaction remove:', error.message);
-    });
-
-    client.on('messageReactionAdd', add);
-    client.on('messageReactionRemove', remove);
-    global.__aeternusColorNickHandlers = { client, add, remove };
+// Sistema Colorir Nick desativado: não registra eventos de reação nem atribui cargos.
+function setup(_client) {
+    return;
 }
 
-function destroy(client) {
-    const handlers = global.__aeternusColorNickHandlers;
-    if (!handlers || handlers.client !== client) return;
-    client.removeListener('messageReactionAdd', handlers.add);
-    client.removeListener('messageReactionRemove', handlers.remove);
-    global.__aeternusColorNickHandlers = null;
+function destroy(_client) {
+    return;
 }
 
 module.exports = { setup, destroy, rebuildRolesOnStartup };
