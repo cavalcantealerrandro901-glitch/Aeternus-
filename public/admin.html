@@ -57,6 +57,7 @@
       <div class="menu-cat-title">👋 Comunidade</div>
       <a href="#" data-panel="boas-vindas" data-system="boas-vindas">👋 Boas-vindas</a>
       <a href="#" data-panel="logs-servidor" data-system="logs-servidor">📜 Logs do servidor</a>
+      <a href="#" data-panel="criar-modelo-sorteios" data-system="criar-modelo-sorteios">🎟️ Criar modelo sorteios</a>
     </div>
 
   </nav>
@@ -157,6 +158,15 @@
           </article>
         </div>
         <p id="logs-system-feedback" class="setting-status" aria-live="polite"></p>
+      </section>
+
+
+      <section id="criar-modelo-sorteios" class="admin-section system-panel hidden" data-panel="criar-modelo-sorteios">
+        <div class="section-heading"><span>🎟️</span><div><h2>Criar modelo sorteios</h2><p>Resumo dos modelos de sorteio salvos para este servidor.</p></div></div>
+        <div class="admin-card drop-config-card">
+          <div class="config-header"><div><strong>Modelos cadastrados</strong><p>Os modelos são criados e editados pelo comando /criar-modelo no Discord.</p></div><span id="sorteio-model-count" class="setting-current-value">0 modelos</span></div>
+          <div id="sorteio-model-summary" class="template-list" aria-live="polite"><div class="empty-config">Carregando modelos...</div></div>
+        </div>
       </section>
 
       <section id="economia" class="admin-section system-panel hidden" data-panel="economia">
