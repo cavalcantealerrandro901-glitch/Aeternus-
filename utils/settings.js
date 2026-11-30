@@ -146,7 +146,8 @@ function getSettings(guildId) {
             : DEFAULT.drops.extraEntries,
         templates: Array.isArray(g.drops?.templates) && g.drops.templates.length
             ? g.drops.templates
-            : DEFAULT.drops.templates
+            : DEFAULT.drops.templates,
+        sorteioModels: Array.isArray(g.drops?.sorteioModels) ? g.drops.sorteioModels : []
     };
     out.shop = {
         ...DEFAULT.shop,
