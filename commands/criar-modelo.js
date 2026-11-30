@@ -64,6 +64,7 @@ module.exports = {
     name: 'criar-modelo',
     aliases: ['criarmodelo'],
     description: 'Cria um modelo reutilizável de sorteio',
+    rootSlash: true,
     data: new SlashCommandBuilder().setName('criar-modelo')
         .setDescription('Cria um modelo reutilizável de sorteio')
         .addStringOption(o => o.setName('nome').setDescription('Nome para identificar o modelo').setRequired(false).setMaxLength(60))
