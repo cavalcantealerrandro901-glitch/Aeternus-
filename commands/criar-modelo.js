@@ -65,9 +65,10 @@ module.exports = {
     aliases: ['criarmodelo'],
     description: 'Cria um modelo reutilizável de sorteio',
     rootSlash: true,
-    data: new SlashCommandBuilder().setName('criar-modelo')
-        .setDescription('Cria um modelo reutilizável de sorteio')
-        .addStringOption(o => o.setName('nome').setDescription('Nome para identificar o modelo').setRequired(false).setMaxLength(60))
+    data: new SlashCommandBuilder().setName('criar')
+        .setDescription('Ferramentas de criação do Aeternus')
+        .addSubcommand(sub => sub.setName('modelo').setDescription('Criar um modelo reutilizável de sorteio')
+            .addStringOption(o => o.setName('nome').setDescription('Nome para identificar o modelo').setRequired(false).setMaxLength(60)))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
     async executeSlash(i) {
