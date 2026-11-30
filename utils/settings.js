@@ -77,7 +77,8 @@ const DEFAULT = {
             minFlocos: 0,
             minCristais: 0
         },
-        extraEntries: []
+        extraEntries: [],
+        sorteioModels: []
     },
     shop: { enabled: true, vips: [] },
     birthday: {
