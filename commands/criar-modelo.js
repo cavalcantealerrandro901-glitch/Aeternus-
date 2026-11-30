@@ -6,11 +6,11 @@ const { getSettings, setSettings } = require('../utils/settings');
 const drafts = new Map();
 
 function embed(d, guild, saved = false) {
-    const roleLabel = (ids) => (ids || []).map(id => guild.roles.cache.get(id)).filter(Boolean).map(r => r.name).join(', ') || 'Nenhum';
+    const roleLabel = (ids) => (ids || []).map(id => guild.roles.cache.get(id)).filter(Boolean).map(r => r.name).join(', ').slice(0, 700) || 'Nenhum';
     const extras = (d.extraEntries || []).map(x => {
         const role = guild.roles.cache.get(x.roleId);
         return role ? role.name + ' (+' + x.entries + ')' : null;
-    }).filter(Boolean).join(', ') || 'Nenhuma';
+    }).filter(Boolean).join(', ').slice(0, 700) || 'Nenhuma';
     return new EmbedBuilder().setColor('#8B5CF6')
         .setTitle('🎉 ' + d.name)
         .setDescription('**Prêmio:** ' + d.prize +
