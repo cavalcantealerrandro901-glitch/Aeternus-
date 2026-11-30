@@ -322,6 +322,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (current && Array.from(selector.options).some((o) => o.value === current)) selector.value = current;
   }
 
+  function renderSorteioModels(models) {
+    const wrap = $('sorteio-model-summary');
+    const count = $('sorteio-model-count');
+    if (!wrap || !count) return;
+    const items = Array.isArray(models) ? models : [];
+    count.textContent = items.length + (items.length === 1 ? ' modelo' : ' modelos');
+    wrap.innerHTML = '';
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-config';
+      empty.textContent = 'Nenhum modelo salvo. Use /criar-modelo no Discord para criar o primeiro.';
+      wrap.appendChild(empty);
+      return;
+    }
+    items.forEach((model) => {
+      const card = document.createElement('article');
+      card.className = 'template-editor';
+      const top = document.createElement('div');
+      top.className = 'template-editor-top';
+      const name = document.createElement('strong');
+      name.textContent = model.name || 'Modelo sem nome';
+      const status = document.createElement('span');
+      status.className = 'setting-current-value';
+      status.textContent = model.prize || 'Prêmio não definido';
+      top.append(name, status);
+      const details = document.createElement('p');
+      details.textContent = (Number(model.winners) || 1) + ' ganhador(es) · ' + (model.durationLabel || 'Duração não definida');
+      const meta = document.createElement('small');
+      meta.textContent = 'Criado em ' + formatDate(model.createdAt);
+      card.append(top, details, meta);
+      wrap.appendChild(card);
+    });
+  }
+
   async function loadDrops() {
     const d = await api('/api/dashboard/guild/' + encodeURIComponent(id) + '/drops');
     dropData = d;
@@ -344,6 +378,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     fillMultiSelect('drop-blocked-roles', d.roles, r.blockedRoleIds);
     renderExtraEntries(d.extraEntries || []);
     renderTemplates(d.templates || []);
+    renderSorteioModels(d.sorteioModels || []);
     $('drop-template').value = d.templateId || 'default';
     $('drop-winner-title').value = d.winnerTitle || '';
     $('drop-winner-result-color').value = /^#[0-9a-fA-F]{6}$/.test(d.winnerResultColor || '') ? d.winnerResultColor : (d.embedColor || '#8B5CF6');
