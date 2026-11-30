@@ -151,6 +151,7 @@ function startWeb(client) {
             deliveryFailureMessage: d.deliveryFailureMessage || '',
             templateId: d.templateId || 'default',
             templates: Array.isArray(d.templates) ? d.templates : [],
+            sorteioModels: Array.isArray(d.sorteioModels) ? d.sorteioModels : [],
             requirements: d.requirements || {},
             extraEntries: Array.isArray(d.extraEntries) ? d.extraEntries : [],
             channels: g.channels.cache
