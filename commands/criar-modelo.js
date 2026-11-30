@@ -82,8 +82,8 @@ module.exports = {
             createdAt: Date.now()
         };
         drafts.set(key, d);
-        const msg = await i.reply({ embeds: [embed(d, i.guild)], components: buttons(key), fetchReply: true });
-        d.message = msg;
+        await i.reply({ embeds: [embed(d, i.guild)], components: buttons(key) });
+        d.message = await i.fetchReply();
         const expiry = setTimeout(() => drafts.delete(key), 1800000);
         if (expiry.unref) expiry.unref();
     },
