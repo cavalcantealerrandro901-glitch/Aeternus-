@@ -57,7 +57,7 @@ function modal(d, field) {
     return m;
 }
 function parseRoleIds(value, guild) {
-    return [...new Set(String(value || '').split(/[\\s,;]+/).map(x => x.replace(/[<@&>]/g, '')).filter(x => /^\\d{15,22}$/.test(x) && guild.roles.cache.has(x)))].slice(0, 25);
+    return [...new Set(String(value || '').split(/[\s,;]+/).map(x => x.replace(/[<@&>]/g, '')).filter(x => /^\d{15,22}$/.test(x) && guild.roles.cache.has(x)))].slice(0, 25);
 }
 
 module.exports = {
@@ -134,7 +134,7 @@ module.exports = {
             if (!Number.isInteger(n) || n < 1 || n > 20) return i.reply({ content: 'Informe um número inteiro entre 1 e 20.', ephemeral: true });
             d.winners = n;
         } else if (field === 'duration') {
-            const m = value.match(/^(\\d+)\\s*(s|seg|m|min|h|d|dia|dias|w|sem|semana|semanas)$/i);
+            const m = value.match(/^(\d+)\s*(s|seg|m|min|h|d|dia|dias|w|sem|semana|semanas)$/i);
             if (!m || Number(m[1]) < 1) return i.reply({ content: 'Duração inválida. Use 30m, 2h, 1d ou 1w.', ephemeral: true });
             const amount = Number(m[1]);
             const unit = m[2].toLowerCase();
@@ -143,7 +143,7 @@ module.exports = {
             d.duration = value;
         } else if (field === 'extras') {
             const items = value.split(',').map(x => x.trim()).filter(Boolean).map(x => {
-                const match = x.match(/^(?:<@&)?(\\d{15,22})>?\\s*[:=]\\s*(\\d{1,3})$/);
+                const match = x.match(/^(?:<@&)?(\d{15,22})>?\s*[:=]\s*(\d{1,3})$/);
                 return match ? { roleId: match[1], entries: Math.max(1, Math.min(100, Number(match[2]))) } : null;
             }).filter(x => x && i.guild.roles.cache.has(x.roleId));
             if (items.length !== value.split(',').filter(Boolean).length) return i.reply({ content: 'Formato inválido. Use ID_DO_CARGO:ENTRADAS, por exemplo 123456789012345678:3.', ephemeral: true });
