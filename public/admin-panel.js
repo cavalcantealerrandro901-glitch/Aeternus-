@@ -325,6 +325,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function resetSorteioModelForm() {
     $('sorteio-model-form').reset();
     $('sorteio-model-id').value = '';
+    $('sorteio-model-description').value = '';
     $('sorteio-model-feedback').textContent = '';
     $('sorteio-model-save').textContent = 'Salvar modelo';
   }
@@ -353,7 +354,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       name.textContent = model.name || 'Modelo sem nome';
       top.append(name);
       const details = document.createElement('p');
-      details.textContent = 'Modelo criado em ' + formatDate(model.createdAt);
+      details.textContent = model.description || 'Sem descrição.';
+      const meta = document.createElement('small');
+      meta.textContent = 'Criado em ' + formatDate(model.createdAt);
       const actions = document.createElement('div');
       actions.className = 'sorteio-model-actions';
       const edit = document.createElement('button');
@@ -363,7 +366,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       remove.type = 'button'; remove.className = 'btn btn-danger'; remove.textContent = 'Excluir';
       remove.addEventListener('click', () => deleteSorteioModel(model.id));
       actions.append(edit, remove);
-      card.append(top, details, actions);
+      card.append(top, details, meta, actions);
       wrap.appendChild(card);
     });
   }
@@ -372,6 +375,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     resetSorteioModelForm();
     $('sorteio-model-id').value = model.id || '';
     $('sorteio-model-name').value = model.name || '';
+    $('sorteio-model-description').value = model.description || '';
     $('sorteio-model-save').textContent = 'Salvar alterações';
     $('sorteio-model-form').classList.remove('hidden');
     $('sorteio-model-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -408,7 +412,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     feedback.textContent = 'Salvando modelo...';
     const payload = {
       id: $('sorteio-model-id').value || undefined,
-      name: $('sorteio-model-name').value.trim()
+      name: $('sorteio-model-name').value.trim(),
+      description: $('sorteio-model-description').value.trim()
     };
     try {
       const result = await api('/api/dashboard/guild/' + encodeURIComponent(id) + '/sorteio-models', {
