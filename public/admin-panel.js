@@ -328,6 +328,63 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-model-description').value = '';
     $('sorteio-model-feedback').textContent = '';
     $('sorteio-model-save').textContent = 'Salvar modelo';
+    $('sorteio-extra-enabled').checked = false;
+    $('sorteio-extra-config').classList.add('hidden');
+    $('sorteio-extra-rows').innerHTML = '';
+  }
+
+  function addSorteioExtraRow(entry = {}) {
+    const wrap = $('sorteio-extra-rows');
+    const row = document.createElement('div');
+    row.className = 'sorteio-extra-row';
+    const roleInput = document.createElement('input');
+    roleInput.type = 'text';
+    roleInput.className = 'sorteio-extra-role';
+    roleInput.setAttribute('list', 'sorteio-role-options');
+    roleInput.placeholder = 'Digite o nome do cargo';
+    roleInput.autocomplete = 'off';
+    roleInput.value = entry.roleName || (dropData?.roles || []).find(role => role.id === entry.roleId)?.name || '';
+    const roleId = document.createElement('input');
+    roleId.type = 'hidden';
+    roleId.className = 'sorteio-extra-role-id';
+    roleId.value = entry.roleId || '';
+    const amount = document.createElement('input');
+    amount.type = 'number';
+    amount.className = 'sorteio-extra-amount';
+    amount.min = '1';
+    amount.max = '100';
+    amount.step = '1';
+    amount.value = String(Math.max(1, Math.min(100, Number(entry.entries) || 1)));
+    amount.setAttribute('aria-label', 'Quantidade de entradas extras');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-danger';
+    remove.textContent = 'Remover';
+    roleInput.addEventListener('input', () => {
+      const match = (dropData?.roles || []).find(role => role.name.toLocaleLowerCase('pt-BR') === roleInput.value.trim().toLocaleLowerCase('pt-BR'));
+      roleId.value = match?.id || '';
+    });
+    remove.addEventListener('click', () => row.remove());
+    row.append(roleInput, roleId, amount, remove);
+    wrap.appendChild(row);
+  }
+
+  function fillSorteioRoleOptions() {
+    const list = $('sorteio-role-options');
+    if (!list) return;
+    list.innerHTML = '';
+    (dropData?.roles || []).forEach(role => {
+      const option = document.createElement('option');
+      option.value = role.name;
+      list.appendChild(option);
+    });
+  }
+
+  function collectSorteioExtraEntries() {
+    return Array.from(document.querySelectorAll('.sorteio-extra-row')).map(row => ({
+      roleId: row.querySelector('.sorteio-extra-role-id').value,
+      entries: Math.max(1, Math.min(100, Math.floor(Number(row.querySelector('.sorteio-extra-amount').value) || 1)))
+    }));
   }
 
   function renderSorteioModels(models) {
@@ -376,6 +433,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-model-id').value = model.id || '';
     $('sorteio-model-name').value = model.name || '';
     $('sorteio-model-description').value = model.description || '';
+    const extraEntries = Array.isArray(model.extraEntries) ? model.extraEntries : [];
+    $('sorteio-extra-enabled').checked = extraEntries.length > 0;
+    $('sorteio-extra-config').classList.toggle('hidden', extraEntries.length === 0);
+    fillSorteioRoleOptions();
+    $('sorteio-extra-rows').innerHTML = '';
+    extraEntries.forEach(entry => addSorteioExtraRow(entry));
     $('sorteio-model-save').textContent = 'Salvar alterações';
     $('sorteio-model-form').classList.remove('hidden');
     $('sorteio-model-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -404,6 +467,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-model-form').classList.add('hidden');
     resetSorteioModelForm();
   });
+  $('sorteio-extra-enabled').addEventListener('change', event => {
+    $('sorteio-extra-config').classList.toggle('hidden', !event.target.checked);
+    if (event.target.checked) fillSorteioRoleOptions();
+  });
+  $('sorteio-extra-add').addEventListener('click', () => {
+    fillSorteioRoleOptions();
+    addSorteioExtraRow();
+  });
   $('sorteio-model-form').addEventListener('submit', async event => {
     event.preventDefault();
     const button = $('sorteio-model-save');
@@ -413,8 +484,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     const payload = {
       id: $('sorteio-model-id').value || undefined,
       name: $('sorteio-model-name').value.trim(),
-      description: $('sorteio-model-description').value.trim()
+      description: $('sorteio-model-description').value.trim(),
+      extraEntries: $('sorteio-extra-enabled').checked ? collectSorteioExtraEntries() : []
     };
+    if (payload.extraEntries.some(entry => !entry.roleId)) {
+      feedback.textContent = 'Selecione um cargo válido da lista para cada entrada extra.';
+      button.disabled = false;
+      return;
+    }
     try {
       const result = await api('/api/dashboard/guild/' + encodeURIComponent(id) + '/sorteio-models', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
@@ -454,6 +531,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderTemplates(d.templates || []);
     renderSorteioModels(d.sorteioModels || []);
     fillSorteioRoleSelects();
+    fillSorteioRoleOptions();
     $('drop-template').value = d.templateId || 'default';
     $('drop-winner-title').value = d.winnerTitle || '';
     $('drop-winner-result-color').value = /^#[0-9a-fA-F]{6}$/.test(d.winnerResultColor || '') ? d.winnerResultColor : (d.embedColor || '#8B5CF6');
