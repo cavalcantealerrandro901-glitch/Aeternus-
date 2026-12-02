@@ -149,7 +149,13 @@ function startWeb(client) {
             winners: previous.winners || 1,
             durationLabel: previous.durationLabel || 'Não definida',
             durationMs: previous.durationMs || 0,
-            extraEntries: Array.isArray(previous.extraEntries) ? previous.extraEntries : [],
+            extraEntries: Array.isArray(body.extraEntries)
+                ? body.extraEntries.slice(0, 30).map(entry => ({
+                    roleId: String(entry.roleId || ''),
+                    entries: Math.max(1, Math.min(100, Math.floor(Number(entry.entries) || 1))),
+                    label: ''
+                })).filter(entry => g.roles.cache.has(entry.roleId))
+                : (Array.isArray(previous.extraEntries) ? previous.extraEntries : []),
             bypassRoleIds: Array.isArray(previous.bypassRoleIds) ? previous.bypassRoleIds : [],
             blockedRoleIds: Array.isArray(previous.blockedRoleIds) ? previous.blockedRoleIds : [],
             createdAt: previous.createdAt || new Date().toISOString(),
