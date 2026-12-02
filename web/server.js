@@ -132,6 +132,7 @@ function startWeb(client) {
         if (!g) return res.status(404).json({ ok: false, error: 'Servidor não encontrado.' });
         const body = req.body || {};
         const name = String(body.name || '').trim().slice(0, 60);
+        const description = String(body.description || '').trim().slice(0, 500);
         if (!name) return res.status(400).json({ ok: false, error: 'Informe o nome do modelo.' });
         const settings = getSettings(req.params.id);
         const models = Array.isArray(settings.drops?.sorteioModels) ? settings.drops.sorteioModels.slice() : [];
@@ -143,6 +144,7 @@ function startWeb(client) {
             ...previous,
             id: existingIndex >= 0 ? modelId : 'sorteio-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
             name,
+            description,
             prize: previous.prize || 'Não definido',
             winners: previous.winners || 1,
             durationLabel: previous.durationLabel || 'Não definida',
