@@ -20,7 +20,7 @@ const CATEGORY = {
 
 const LABELS = {
     addmoney: 'adicionar', removemoney: 'remover', saldo: 'saldo', banco: 'banco',
-    depositar: 'depositar', sacar: 'sacar', beg: 'pedir', rob: 'roubar', pay: 'pagar',
+    depositar: 'depositar', sacar: 'sacar', beg: 'pedir', rob: 'roubar', pay: 'transferir',
     daily: 'diario', work: 'trabalho', crime: 'crime', slots: 'slots', cara: 'caraoucoroa',
     ppt: 'jokenpo', dado: 'dado', blackjack: 'blackjack', minas: 'minas', drop: 'drop',
     ban: 'banir', kick: 'expulsar', mute: 'silenciar', unmute: 'dessilenciar', unban: 'desbanir',
@@ -98,7 +98,7 @@ function collectSlashBody(client) {
             groups.get(group).push({
                 type: 1,
                 name: sub,
-                description: String(json.description || cmd.description || cmd.name || sub).slice(0, 100),
+                description: ('[' + String(group).toUpperCase() + '] ' + String(json.description || cmd.description || cmd.name || sub)).slice(0, 100),
                 ...(originalOptions.length ? { options: originalOptions } : {})
             });
             routes.set(finalKey, cmd);
