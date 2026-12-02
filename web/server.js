@@ -132,37 +132,26 @@ function startWeb(client) {
         if (!g) return res.status(404).json({ ok: false, error: 'Servidor não encontrado.' });
         const body = req.body || {};
         const name = String(body.name || '').trim().slice(0, 60);
-        const prize = String(body.prize || '').trim().slice(0, 200);
-        const winners = Math.floor(Number(body.winners));
-        const durationLabel = String(body.durationLabel || '').trim().slice(0, 40);
-        const durationMatch = durationLabel.match(/^(\d+)\s*(s|seg|m|min|h|d|dia|dias|w|sem|semana|semanas)$/i);
-        if (!name || !prize || !Number.isInteger(winners) || winners < 1 || winners > 20 || !durationMatch || Number(durationMatch[1]) < 1) {
-            return res.status(400).json({ ok: false, error: 'Preencha nome, prêmio, ganhadores (1 a 20) e uma duração válida (ex.: 30m, 2h, 1d).' });
-        }
-        const amount = Number(durationMatch[1]);
-        const unit = durationMatch[2].toLowerCase();
-        const factor = /^(s|seg)$/.test(unit) ? 1000 : /^(m|min)$/.test(unit) ? 60000 : unit === 'h' ? 3600000 : /^(d|dia|dias)$/.test(unit) ? 86400000 : 604800000;
-        const durationMs = amount * factor;
-        if (!Number.isSafeInteger(durationMs) || durationMs > 365 * 86400000) {
-            return res.status(400).json({ ok: false, error: 'A duração máxima permitida é de 365 dias.' });
-        }
-        const roleIds = (value) => Array.isArray(value) ? [...new Set(value.map(String).filter(id => g.roles.cache.has(id)))].slice(0, 25) : [];
-        const extraEntries = Array.isArray(body.extraEntries) ? body.extraEntries.slice(0, 30).map(item => ({
-            roleId: String(item.roleId || ''),
-            entries: Math.max(1, Math.min(100, Math.floor(Number(item.entries) || 1)))
-        })).filter(item => g.roles.cache.has(item.roleId)) : [];
+        if (!name) return res.status(400).json({ ok: false, error: 'Informe o nome do modelo.' });
         const settings = getSettings(req.params.id);
         const models = Array.isArray(settings.drops?.sorteioModels) ? settings.drops.sorteioModels.slice() : [];
         const modelId = String(body.id || '');
         const existingIndex = modelId ? models.findIndex(item => item.id === modelId) : -1;
         if (modelId && existingIndex < 0) return res.status(404).json({ ok: false, error: 'Modelo não encontrado.' });
+        const previous = existingIndex >= 0 ? models[existingIndex] : {};
         const model = {
+            ...previous,
             id: existingIndex >= 0 ? modelId : 'sorteio-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
-            name, prize, winners, durationLabel, durationMs, extraEntries,
-            bypassRoleIds: roleIds(body.bypassRoleIds),
-            blockedRoleIds: roleIds(body.blockedRoleIds),
-            createdAt: existingIndex >= 0 ? models[existingIndex].createdAt : new Date().toISOString(),
-            createdBy: existingIndex >= 0 ? models[existingIndex].createdBy : (req.auth?.session?.user?.id || null),
+            name,
+            prize: previous.prize || 'Não definido',
+            winners: previous.winners || 1,
+            durationLabel: previous.durationLabel || 'Não definida',
+            durationMs: previous.durationMs || 0,
+            extraEntries: Array.isArray(previous.extraEntries) ? previous.extraEntries : [],
+            bypassRoleIds: Array.isArray(previous.bypassRoleIds) ? previous.bypassRoleIds : [],
+            blockedRoleIds: Array.isArray(previous.blockedRoleIds) ? previous.blockedRoleIds : [],
+            createdAt: previous.createdAt || new Date().toISOString(),
+            createdBy: previous.createdBy || (req.auth?.session?.user?.id || null),
             updatedAt: existingIndex >= 0 ? new Date().toISOString() : null
         };
         if (existingIndex >= 0) models[existingIndex] = model;
