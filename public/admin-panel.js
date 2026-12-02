@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-model-duration').value = model.durationLabel || '';
     (model.extraEntries || []).forEach(item => addSorteioExtraRow(item));
     ['sorteio-model-bypass', 'sorteio-model-blocked'].forEach((field, index) => {
-      const values = new Set((index === 0 ? model.bypassRoleIds : model.blockedRoleIds || []).map(String));
+      const values = new Set(((index === 0 ? model.bypassRoleIds : model.blockedRoleIds) || []).map(String));
       Array.from($(field).options).forEach(option => option.selected = values.has(option.value));
     });
     $('sorteio-model-save').textContent = 'Salvar alterações';
