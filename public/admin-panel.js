@@ -322,58 +322,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (current && Array.from(selector.options).some((o) => o.value === current)) selector.value = current;
   }
 
-  function selectedModelValues(field) {
-    return Array.from($(field).selectedOptions).map(option => option.value);
-  }
-
-  function fillSorteioRoleSelects() {
-    const roles = (dropData && dropData.roles) || [];
-    ['sorteio-model-extra-role', 'sorteio-model-bypass', 'sorteio-model-blocked'].forEach(field => {
-      const select = $(field);
-      if (!select) return;
-      select.innerHTML = '';
-      roles.forEach(role => {
-        const option = document.createElement('option');
-        option.value = role.id;
-        option.textContent = '@' + role.name;
-        select.appendChild(option);
-      });
-    });
-  }
-
   function resetSorteioModelForm() {
     $('sorteio-model-form').reset();
     $('sorteio-model-id').value = '';
-    $('sorteio-model-winners').value = '1';
-    $('sorteio-model-extras').innerHTML = '';
     $('sorteio-model-feedback').textContent = '';
     $('sorteio-model-save').textContent = 'Salvar modelo';
-  }
-
-  function addSorteioExtraRow(item) {
-    const roleId = item?.roleId || $('sorteio-model-extra-role').value;
-    const entries = Math.max(1, Number(item?.entries || $('sorteio-model-extra-count').value) || 1);
-    if (!roleId) return;
-    const row = document.createElement('div');
-    row.className = 'repeat-row';
-    const select = document.createElement('select');
-    select.className = 'sorteio-extra-role';
-    (dropData?.roles || []).forEach(role => {
-      const option = document.createElement('option');
-      option.value = role.id;
-      option.textContent = '@' + role.name;
-      option.selected = role.id === roleId;
-      select.appendChild(option);
-    });
-    const amount = document.createElement('input');
-    amount.className = 'sorteio-extra-count';
-    amount.type = 'number'; amount.min = '1'; amount.max = '100'; amount.value = String(entries);
-    amount.setAttribute('aria-label', 'Entradas extras');
-    const remove = document.createElement('button');
-    remove.type = 'button'; remove.className = 'btn btn-danger'; remove.textContent = 'Remover';
-    remove.addEventListener('click', () => row.remove());
-    row.append(select, amount, remove);
-    $('sorteio-model-extras').appendChild(row);
   }
 
   function renderSorteioModels(models) {
@@ -398,12 +351,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       top.className = 'template-editor-top';
       const name = document.createElement('strong');
       name.textContent = model.name || 'Modelo sem nome';
-      const prize = document.createElement('span');
-      prize.className = 'setting-current-value';
-      prize.textContent = model.prize || 'Prêmio não definido';
-      top.append(name, prize);
+      top.append(name);
       const details = document.createElement('p');
-      details.textContent = (Number(model.winners) || 1) + ' ganhador(es) · ' + (model.durationLabel || 'Duração não definida') + ' · ' + ((model.extraEntries || []).length) + ' cargo(s) com entradas extras';
+      details.textContent = 'Modelo criado em ' + formatDate(model.createdAt);
       const actions = document.createElement('div');
       actions.className = 'sorteio-model-actions';
       const edit = document.createElement('button');
@@ -422,14 +372,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     resetSorteioModelForm();
     $('sorteio-model-id').value = model.id || '';
     $('sorteio-model-name').value = model.name || '';
-    $('sorteio-model-prize').value = model.prize || '';
-    $('sorteio-model-winners').value = String(model.winners || 1);
-    $('sorteio-model-duration').value = model.durationLabel || '';
-    (model.extraEntries || []).forEach(item => addSorteioExtraRow(item));
-    ['sorteio-model-bypass', 'sorteio-model-blocked'].forEach((field, index) => {
-      const values = new Set(((index === 0 ? model.bypassRoleIds : model.blockedRoleIds) || []).map(String));
-      Array.from($(field).options).forEach(option => option.selected = values.has(option.value));
-    });
     $('sorteio-model-save').textContent = 'Salvar alterações';
     $('sorteio-model-form').classList.remove('hidden');
     $('sorteio-model-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -458,7 +400,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-model-form').classList.add('hidden');
     resetSorteioModelForm();
   });
-  $('sorteio-model-add-extra').addEventListener('click', () => addSorteioExtraRow());
   $('sorteio-model-form').addEventListener('submit', async event => {
     event.preventDefault();
     const button = $('sorteio-model-save');
@@ -467,16 +408,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     feedback.textContent = 'Salvando modelo...';
     const payload = {
       id: $('sorteio-model-id').value || undefined,
-      name: $('sorteio-model-name').value.trim(),
-      prize: $('sorteio-model-prize').value.trim(),
-      winners: Number($('sorteio-model-winners').value),
-      durationLabel: $('sorteio-model-duration').value.trim(),
-      extraEntries: Array.from(document.querySelectorAll('#sorteio-model-extras .repeat-row')).map(row => ({
-        roleId: row.querySelector('.sorteio-extra-role').value,
-        entries: Number(row.querySelector('.sorteio-extra-count').value)
-      })),
-      bypassRoleIds: selectedModelValues('sorteio-model-bypass'),
-      blockedRoleIds: selectedModelValues('sorteio-model-blocked')
+      name: $('sorteio-model-name').value.trim()
     };
     try {
       const result = await api('/api/dashboard/guild/' + encodeURIComponent(id) + '/sorteio-models', {
