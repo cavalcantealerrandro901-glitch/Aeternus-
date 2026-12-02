@@ -170,6 +170,15 @@
             <input id="sorteio-model-id" type="hidden">
             <label>Nome do modelo *<input id="sorteio-model-name" maxlength="60" required placeholder="Ex.: Sorteio semanal"></label>
             <label>Descrição<textarea id="sorteio-model-description" maxlength="500" rows="3" placeholder="Descreva este modelo (opcional)"></textarea></label>
+            <div class="sorteio-extra-toggle">
+              <label class="logs-switch" for="sorteio-extra-enabled"><input id="sorteio-extra-enabled" type="checkbox"><span class="logs-switch-track" aria-hidden="true"></span><span>Ativar entradas extras</span></label>
+              <p>Defina quantas entradas adicionais cada cargo receberá.</p>
+            </div>
+            <div id="sorteio-extra-config" class="sorteio-extra-config hidden">
+              <datalist id="sorteio-role-options"></datalist>
+              <div id="sorteio-extra-rows" class="sorteio-extra-rows"></div>
+              <button id="sorteio-extra-add" type="button" class="btn btn-secondary">＋ Adicionar cargo</button>
+            </div>
             <p id="sorteio-model-feedback" class="setting-status" aria-live="polite"></p>
             <div class="drop-save-bar"><button id="sorteio-model-cancel" type="button" class="btn btn-secondary">Cancelar</button><button id="sorteio-model-save" type="submit" class="btn btn-primary">Salvar modelo</button></div>
           </form>
