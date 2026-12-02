@@ -135,7 +135,7 @@ function startWeb(client) {
         const prize = String(body.prize || '').trim().slice(0, 200);
         const winners = Math.floor(Number(body.winners));
         const durationLabel = String(body.durationLabel || '').trim().slice(0, 40);
-        const durationMatch = durationLabel.match(/^(\\d+)\\s*(s|seg|m|min|h|d|dia|dias|w|sem|semana|semanas)$/i);
+        const durationMatch = durationLabel.match(/^(\d+)\s*(s|seg|m|min|h|d|dia|dias|w|sem|semana|semanas)$/i);
         if (!name || !prize || !Number.isInteger(winners) || winners < 1 || winners > 20 || !durationMatch || Number(durationMatch[1]) < 1) {
             return res.status(400).json({ ok: false, error: 'Preencha nome, prêmio, ganhadores (1 a 20) e uma duração válida (ex.: 30m, 2h, 1d).' });
         }
