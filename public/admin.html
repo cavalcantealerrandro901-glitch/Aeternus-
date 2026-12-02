@@ -168,22 +168,7 @@
           <button id="sorteio-create-toggle" type="button" class="btn btn-primary">＋ Criar modelo</button>
           <form id="sorteio-model-form" class="sorteio-model-form hidden">
             <input id="sorteio-model-id" type="hidden">
-            <div class="form-grid">
-              <label>Nome do modelo<input id="sorteio-model-name" maxlength="60" required placeholder="Ex.: Sorteio semanal"></label>
-              <label>Prêmio<input id="sorteio-model-prize" maxlength="200" required placeholder="Ex.: Nitro por 1 mês"></label>
-              <label>Quantidade de ganhadores<input id="sorteio-model-winners" type="number" min="1" max="20" value="1" required></label>
-              <label>Duração<input id="sorteio-model-duration" maxlength="40" required placeholder="Ex.: 30m, 2h, 1d ou 1w"></label>
-            </div>
-            <div class="form-grid">
-              <label>Entradas extras por cargo<select id="sorteio-model-extra-role"></select><small>Escolha um cargo e informe quantas entradas extras ele recebe.</small></label>
-              <label>Quantidade de entradas extras<input id="sorteio-model-extra-count" type="number" min="1" max="100" value="1"></label>
-            </div>
-            <button id="sorteio-model-add-extra" type="button" class="btn btn-secondary">＋ Adicionar cargo</button>
-            <div id="sorteio-model-extras" class="repeat-list"></div>
-            <div class="role-config-grid">
-              <label>Cargos que ignoram requisitos<select id="sorteio-model-bypass" multiple></select></label>
-              <label>Cargos impedidos de participar<select id="sorteio-model-blocked" multiple></select></label>
-            </div>
+            <label>Nome do modelo<input id="sorteio-model-name" maxlength="60" required placeholder="Ex.: Sorteio semanal"></label>
             <p id="sorteio-model-feedback" class="setting-status" aria-live="polite"></p>
             <div class="drop-save-bar"><button id="sorteio-model-cancel" type="button" class="btn btn-secondary">Cancelar</button><button id="sorteio-model-save" type="submit" class="btn btn-primary">Salvar modelo</button></div>
           </form>
