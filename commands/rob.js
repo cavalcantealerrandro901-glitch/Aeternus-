@@ -168,6 +168,7 @@ module.exports = {
     aliases: ['roubar', 'steal'],
     description: 'Tenta roubar éter da carteira e do banco de outro usuário',
     category: 'economia',
+    rootSlash: true,
     data: new SlashCommandBuilder()
         .setName('roubar')
         .setDescription('Tenta roubar éter da carteira e do banco de alguém')
