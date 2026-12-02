@@ -168,7 +168,8 @@
           <button id="sorteio-create-toggle" type="button" class="btn btn-primary">＋ Criar modelo</button>
           <form id="sorteio-model-form" class="sorteio-model-form hidden">
             <input id="sorteio-model-id" type="hidden">
-            <label>Nome do modelo<input id="sorteio-model-name" maxlength="60" required placeholder="Ex.: Sorteio semanal"></label>
+            <label>Nome do modelo *<input id="sorteio-model-name" maxlength="60" required placeholder="Ex.: Sorteio semanal"></label>
+            <label>Descrição<textarea id="sorteio-model-description" maxlength="500" rows="3" placeholder="Descreva este modelo (opcional)"></textarea></label>
             <p id="sorteio-model-feedback" class="setting-status" aria-live="polite"></p>
             <div class="drop-save-bar"><button id="sorteio-model-cancel" type="button" class="btn btn-secondary">Cancelar</button><button id="sorteio-model-save" type="submit" class="btn btn-primary">Salvar modelo</button></div>
           </form>
