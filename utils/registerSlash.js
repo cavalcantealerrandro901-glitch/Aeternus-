@@ -35,6 +35,20 @@ const LABELS = {
     stop: 'parar', queue: 'fila', volume: 'volume', nowplaying: 'tocando', loop: 'repetir'
 };
 
+const ROOT_SLASH_NAMES = {
+    addmoney: 'adicionar-eter',
+    removemoney: 'remover-eter',
+    saldo: 'ver-saldo',
+    banco: 'ver-banco',
+    depositar: 'depositar-eter',
+    sacar: 'sacar-eter',
+    rob: 'roubar',
+    pay: 'transferir-eter',
+    daily: 'daily'
+};
+
+const ROOT_SLASH_CATEGORY = new Set(Object.keys(ROOT_SLASH_NAMES));
+
 const GROUP_CATEGORIES = { eter: 'ECONOMIA', banco: 'ECONOMIA' };
 
 const GROUP_DESCRIPTIONS = {
@@ -72,16 +86,20 @@ function collectSlashBody(client) {
                 : [];
             const hasNested = originalOptions.some(o => o.type === 1 || o.type === 2);
 
-            // Comandos que já possuem subcomandos próprios continuam sendo comandos raiz.
-            // Apenas normalizamos o nome para remover hífens; suas opções são preservadas.
-            if (hasNested || cmd.rootSlash === true) {
-                const rootName = safeName(json.name);
+            // Comandos de economia selecionados são registrados diretamente na raiz,
+            // sem grupo pai. Comandos com subcomandos próprios também permanecem na raiz.
+            if (hasNested || cmd.rootSlash === true || ROOT_SLASH_NAMES[cmd.name]) {
+                const rootName = ROOT_SLASH_NAMES[cmd.name] || safeName(json.name);
                 if (rootRoutes.has(rootName)) {
-                    console.warn('[slash] nome raiz duplicado após normalização:', rootName, '—', cmd.name);
+                    console.warn('[slash] nome raiz duplicado:', rootName, '—', cmd.name);
                     continue;
                 }
                 const rootJson = { ...json, name: rootName, options: originalOptions };
-                if (rootJson.description) rootJson.description = String(rootJson.description).slice(0, 100);
+                if (ROOT_SLASH_CATEGORY.has(cmd.name)) {
+                    rootJson.description = ('[ECONOMIA] ' + String(json.description || cmd.description || cmd.name)).slice(0, 100);
+                } else if (rootJson.description) {
+                    rootJson.description = String(rootJson.description).slice(0, 100);
+                }
                 rootRoutes.set(rootName, cmd);
                 routes.set('__root:' + rootName, cmd);
                 if (!groups.has('__root_commands__')) groups.set('__root_commands__', []);
