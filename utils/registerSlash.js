@@ -42,7 +42,6 @@ const ROOT_SLASH_NAMES = {
     banco: 'ver-banco',
     depositar: 'depositar-eter',
     sacar: 'sacar-eter',
-    rob: 'roubar',
     pay: 'transferir-eter',
     daily: 'daily'
 };
@@ -76,7 +75,7 @@ function collectSlashBody(client) {
     const sources = client.slash ? [...client.slash.values()] : [];
 
     for (const cmd of sources) {
-        if (!cmd?.data || cmd.name === 'beg' || (typeof cmd.executeSlash !== 'function' && typeof cmd.execute !== 'function')) continue;
+        if (!cmd?.data || (typeof cmd.executeSlash !== 'function' && typeof cmd.execute !== 'function')) continue;
         try {
             const json = typeof cmd.data.toJSON === 'function' ? cmd.data.toJSON() : { ...cmd.data };
             if (!json?.name) continue;
