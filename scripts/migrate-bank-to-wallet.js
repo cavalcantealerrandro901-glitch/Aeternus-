@@ -118,8 +118,18 @@ async function main() {
     const persistedWallet = normalizeMap(walletDoc.data, 'eter.json persistido');
     const persistedBank = normalizeMap(bankDoc.data, 'bank.json persistido');
 
+    const verificationIds = new Set([
+        ...Object.keys(nextWallet),
+        ...Object.keys(persistedWallet),
+        ...Object.keys(persistedBank)
+    ]);
+    for (const id of verificationIds) {
+        if ((persistedWallet[id] || 0) !== (nextWallet[id] || 0) || (persistedBank[id] || 0) !== 0) {
+            throw new Error('A verificação individual falhou para a conta ' + id + '. O estado permanece marcado como running para retomada segura.');
+        }
+    }
     if (sum(persistedWallet) !== expectedTotal || sum(persistedBank) !== 0) {
-        throw new Error('A verificação no MongoDB falhou. O estado permanece marcado como running para retomada segura.');
+        throw new Error('A verificação dos totais no MongoDB falhou. O estado permanece marcado como running para retomada segura.');
     }
 
     const summary = {
