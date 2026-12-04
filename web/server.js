@@ -157,8 +157,12 @@ function startWeb(client) {
                     label: ''
                 })).filter(entry => g.roles.cache.has(entry.roleId))
                 : (Array.isArray(previous.extraEntries) ? previous.extraEntries : []),
-            bypassRoleIds: Array.isArray(previous.bypassRoleIds) ? previous.bypassRoleIds : [],
-            blockedRoleIds: Array.isArray(previous.blockedRoleIds) ? previous.blockedRoleIds : [],
+            bypassRoleIds: Array.isArray(body.bypassRoleIds)
+                ? body.bypassRoleIds.map(String).filter(roleId => g.roles.cache.has(roleId)).slice(0, 20)
+                : (Array.isArray(previous.bypassRoleIds) ? previous.bypassRoleIds : []),
+            blockedRoleIds: Array.isArray(body.blockedRoleIds)
+                ? body.blockedRoleIds.map(String).filter(roleId => g.roles.cache.has(roleId)).slice(0, 20)
+                : (Array.isArray(previous.blockedRoleIds) ? previous.blockedRoleIds : []),
             createdAt: previous.createdAt || new Date().toISOString(),
             createdBy: previous.createdBy || (req.auth?.session?.user?.id || null),
             updatedAt: existingIndex >= 0 ? new Date().toISOString() : null
