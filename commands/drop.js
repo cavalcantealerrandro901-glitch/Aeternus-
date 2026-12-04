@@ -126,7 +126,7 @@ function buildEmbed(drop, guild, authorTag) {
         if (names.length) reqLines.push('• Cargo exigido: ' + names.join(', '));
     }
 
-    const panelInfo = drops.formatDropPanelInfo(guild, guild.id, drop.extraEntries);
+    const panelInfo = drops.formatDropPanelInfo(guild, guild.id, drop.extraEntries, drop.requirements, Boolean(drop.sorteioModelId));
     const vipBlock = panelInfo.vipLines.length ? '\n**Entradas extras**\n' + panelInfo.vipLines.join('\n') : '';
     const blockedBlock = panelInfo.blocked.length ? '\n**Não pode participar**\n' + panelInfo.blocked.map((b) => '• ' + b).join('\n') : '';
     const bypassBlock = (panelInfo.bypass || []).length ? '\n**Ignora requisitos**\n' + panelInfo.bypass.map((b) => '• ' + b).join('\n') : '';
@@ -522,13 +522,19 @@ async function createDropMsg(ctx, opts) {
             else if (ctx.reply) await ctx.reply(msg).catch(() => {});
             return null;
         }
-        const modelEntries = Array.isArray(selectedSorteioModel?.extraEntries) ? selectedSorteioModel.extraEntries : (conf.extraEntries || []);
+        const modelEntries = selectedSorteioModel
+            ? (Array.isArray(selectedSorteioModel.extraEntries) ? selectedSorteioModel.extraEntries : [])
+            : (Array.isArray(conf.extraEntries) ? conf.extraEntries : []);
         const manualEntries = opts.extraRoleId ? [{ roleId: opts.extraRoleId, entries: Math.max(1, Math.min(100, Number(opts.extraRoleEntries) || 1)), label: 'Cargo extra' }] : [];
         const effectiveExtraEntries = [...modelEntries, ...manualEntries];
         const requirements = {
             ...(conf.requirements || {}),
-            ...(selectedSorteioModel?.bypassRoleIds?.length ? { bypassRoleIds: selectedSorteioModel.bypassRoleIds } : {}),
-            ...(selectedSorteioModel?.blockedRoleIds?.length ? { blockedRoleIds: selectedSorteioModel.blockedRoleIds } : {}),
+            // Quando há modelo novo, suas listas são autoritativas:
+            // arrays vazios também limpam os cargos herdados do painel antigo.
+            ...(selectedSorteioModel ? {
+                bypassRoleIds: Array.isArray(selectedSorteioModel.bypassRoleIds) ? selectedSorteioModel.bypassRoleIds : [],
+                blockedRoleIds: Array.isArray(selectedSorteioModel.blockedRoleIds) ? selectedSorteioModel.blockedRoleIds : []
+            } : {}),
             ...(opts.minLevel ? { minLevel: opts.minLevel } : {}),
             ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {}),
             ...(opts.minInvites ? { minInvites: opts.minInvites } : {})
@@ -639,6 +645,8 @@ async function createDropMsg(ctx, opts) {
             requirements,
             requireDaily: opts.requireDaily === true,
             extraEntries: effectiveExtraEntries,
+            // Impede que regras antigas do painel/loja sejam reaplicadas neste drop.
+            useSorteioModelConfig: Boolean(selectedSorteioModel),
             sorteioModelId: selectedSorteioModel?.id || null,
             sorteioModelName: selectedSorteioModel?.name || null,
             sorteioModelDescription: selectedSorteioModel?.description || null,
