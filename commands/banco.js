@@ -58,7 +58,9 @@ async function buildEmbed(user, guild, client) {
         .setDescription([
             statusLine, '', '━━━━━━━━━━━━━━━━━━━━', '',
             '📋 **STATUS BANCÁRIOS**', '',
-            (safe ? '🔒' : '📭') + ' *Depositado:* ✨ **' + fmt(bankBal) + '** éter',
+            bankBal > 0
+                ? (safe ? '🔒' : '📭') + ' *Depositado:* ✨ **' + fmt(bankBal) + '** éter'
+                : '🏦 **Não há nada no banco!**\\n_Seu banco está mais vazio que minha carteira no fim de semana._',
             (safe ? '👛' : '🪙') + ' *Em mãos:* ✨ **' + fmt(wallet) + '** éter',
             '', '━━━━━━━━━━━━━━━━━━━━', '', tip
         ].join('\n'))
