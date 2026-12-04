@@ -57,6 +57,13 @@ module.exports = {
                 }
             }
 
+            if (interaction.isAutocomplete()) {
+                const cmd = client.slash.get(interaction.commandName) || client.commands.get(interaction.commandName);
+                if (typeof cmd?.autocomplete === 'function') await cmd.autocomplete(interaction, client);
+                else await interaction.respond([]).catch(() => {});
+                return;
+            }
+
             if (interaction.isChatInputCommand()) {
                 const group = interaction.commandName;
                 let name = group;
