@@ -81,11 +81,11 @@ const CATEGORIES = {
         emoji: '⚔️',
         description: 'Perfil, guildas e arena',
         commands: [
-            { name: 'j', desc: 'Perfil do personagem', usage: 'j [perfil|criar|atributos]', example: 'O.j perfil', about: 'Cria e gerencia o perfil do jogador e a guilda.' },
+            { name: 'j', desc: 'Perfil do personagem', usage: 'j [perfil|criar]', example: 'O.j perfil', about: 'Cria e gerencia o perfil do jogador e a guilda.' },
             { name: 'guild', desc: 'Sistema de guildas', usage: 'guild [criar|info|convidar|…]', example: 'O.guild criar', about: 'Cria guilda no PV (nome, tag, descrição, boas-vindas, imagem), banco, ranking.' },
-            { name: 'arena', desc: 'PvP 1v1', usage: 'arena|pvp @user', example: 'O.pvp @user', about: 'Inicia uma arena PvP 1v1 no painel web, usando os ataques da classe.' },
+            { name: 'arena', desc: 'PvP 1v1', usage: 'arena|pvp @user', example: 'O.pvp @user', about: 'Inicia um duelo PvP 1v1 no painel web.' },
             { name: 'masmorra', desc: 'Masmorra PvE', usage: 'masmorra', example: 'O.masmorra', about: 'Pisos com várias ondas de monstros e boss no final.' },
-            { name: 'dar', desc: 'Dar itens/XP (admin)', usage: 'dar @user <tipo> …', example: 'O.dar @user xp 500', about: 'Admin: XP, itens, livros, atributos, etc.' },
+            { name: 'dar', desc: 'Dar itens (admin)', usage: 'dar @user <tipo> …', example: 'O.dar @user item <id>', about: 'Admin: éter, cristais e itens.' },
             { name: 'excluiritem', desc: 'Remover item do inventário', usage: 'excluiritem', example: 'O.excluiritem', about: 'Remove itens do inventário.' },
             { name: 'trocar', desc: 'Troca entre jogadores', usage: 'trocar @user', example: 'O.trocar @user', about: 'Sistema de troca de itens.' }
         ]
@@ -104,7 +104,7 @@ const CATEGORIES = {
             { name: 'avatar', desc: 'Ver avatar', usage: 'avatar [@user]', example: 'O.avatar @user', about: 'Mostra o avatar em alta resolução.' },
             { name: 'userinfo', desc: 'Info do usuário', usage: 'userinfo [@user]', example: 'O.userinfo @user', about: 'ID, data da conta, entrada e cargos.' },
             { name: 'serverinfo', desc: 'Info do servidor', usage: 'serverinfo', example: 'O.serverinfo', about: 'Resumo do servidor (membros, canais, etc.).' },
-            { name: 'rank', desc: 'Rank economia (éter)', usage: 'rank [global|local|xp|xp global]', example: 'O.rank', about: 'AETERNUS RANK GERAL — saldos de éter no MongoDB; local/xp opcionais.' },
+            { name: 'rank', desc: 'Rank economia (éter)', usage: 'rank [global|local]', example: 'O.rank', about: 'Ranking de saldos de éter no MongoDB; global ou local.' },
             { name: 'msg', desc: 'Contagem de mensagens', usage: 'msg [@user]', example: 'O.msg', about: 'Mensagens de hoje, semana, mês e total.' },
             { name: 'contagem', desc: 'Definir contagem', usage: 'contagem [número]', example: 'O.contagem 10', about: 'Define o próximo número do canal de contagem (staff).' }
         ]
