@@ -116,7 +116,6 @@ function buildEmbed(drop, guild, authorTag) {
     if (req.minLevel > 0) reqLines.push('• Nível mínimo: **' + req.minLevel + '**');
     if (req.minMessagesDay > 0) reqLines.push('• Mensagens hoje: **' + req.minMessagesDay + '**');
     if (drop.requireDaily) reqLines.push('• Daily resgatado: **obrigatório**');
-    if (req.minMessagesDay > 0) reqLines.push('• Mensagens no dia: **' + req.minMessagesDay + '**');
     if (req.minMessagesWeek > 0) reqLines.push('• Mensagens na semana: **' + req.minMessagesWeek + '**');
     if (req.minMessagesMonth > 0) reqLines.push('• Mensagens no mês: **' + req.minMessagesMonth + '**');
     if (req.minInvites > 0) reqLines.push('• Convites: **' + req.minInvites + '**');
@@ -265,6 +264,20 @@ module.exports = {
             o.setName('quantidade').setDescription('Quantos drops iguais criar neste chat (1–10)').setRequired(false).setMinValue(1).setMaxValue(10)
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+    async autocomplete(interaction) {
+        const conf = (getSettings(interaction.guildId) || {}).drops || {};
+        const models = Array.isArray(conf.sorteioModels) ? conf.sorteioModels : [];
+        const focused = String(interaction.options.getFocused() || '').toLocaleLowerCase('pt-BR');
+        const choices = models
+            .filter(model => model && model.id && String(model.name || '').toLocaleLowerCase('pt-BR').includes(focused))
+            .slice(0, 25)
+            .map(model => ({
+                name: (model.isDefault ? '★ ' : '') + String(model.name || 'Modelo').slice(0, 90),
+                value: String(model.id).slice(0, 100)
+            }));
+        return interaction.respond(choices).catch(() => {});
+    },
 
     async execute(message, args) {
         if (!message.member || !message.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
