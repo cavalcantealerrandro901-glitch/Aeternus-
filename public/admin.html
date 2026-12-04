@@ -171,6 +171,10 @@
             <label>Nome do modelo *<input id="sorteio-model-name" maxlength="60" required placeholder="Ex.: Sorteio semanal"></label>
             <label>Descrição<textarea id="sorteio-model-description" maxlength="500" rows="3" placeholder="Descreva este modelo (opcional)"></textarea></label>
             <div class="sorteio-extra-toggle">
+              <label class="logs-switch" for="sorteio-model-default"><input id="sorteio-model-default" type="checkbox"><span class="logs-switch-track" aria-hidden="true"></span><span>Usar este modelo como padrão em todos os sorteios</span></label>
+              <p>Este modelo será aplicado automaticamente aos novos sorteios. Apenas um modelo pode ser o padrão.</p>
+            </div>
+            <div class="sorteio-extra-toggle">
               <label class="logs-switch" for="sorteio-extra-enabled"><input id="sorteio-extra-enabled" type="checkbox"><span class="logs-switch-track" aria-hidden="true"></span><span>Ativar entradas extras</span></label>
               <p>Defina quantas entradas adicionais cada cargo receberá.</p>
             </div>
