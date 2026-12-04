@@ -258,6 +258,9 @@ module.exports = {
         .addIntegerOption((o) =>
             o.setName('req_mensagens').setDescription('Mensagens mínimas enviadas hoje').setRequired(false).setMinValue(1).setMaxValue(100000)
         )
+        .addIntegerOption((o) =>
+            o.setName('req_convites').setDescription('Quantidade mínima de convites válidos no servidor').setRequired(false).setMinValue(1).setMaxValue(10000)
+        )
         .addBooleanOption((o) =>
             o.setName('req_daily').setDescription('Exigir resgate do /daily de hoje').setRequired(false)
         )
@@ -341,6 +344,7 @@ module.exports = {
             extraRoleEntries: i.options.getInteger('entradas_extra') || 1,
             minLevel: i.options.getInteger('req_level') || 0,
             minMessagesDay: i.options.getInteger('req_mensagens') || 0,
+            minInvites: i.options.getInteger('req_convites') || 0,
             requireDaily: i.options.getBoolean('req_daily') === true
         };
 
@@ -508,7 +512,8 @@ async function createDropMsg(ctx, opts) {
         const requirements = {
             ...(conf.requirements || {}),
             ...(opts.minLevel ? { minLevel: opts.minLevel } : {}),
-            ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {})
+            ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {}),
+            ...(opts.minInvites ? { minInvites: opts.minInvites } : {})
         };
         if (conf.enabled === false) {
             const msg = '❌ Drops desativados no painel.';
