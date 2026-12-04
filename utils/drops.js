@@ -297,11 +297,12 @@ function calcExtraEntries(member, drop) {
     return { total: Math.max(1, total), details };
 }
 
-function formatDropPanelInfo(guild, guildId) {
+function formatDropPanelInfo(guild, guildId, extraEntriesOverride) {
     const conf = guildDropConf(guildId);
     const req = getRequirements(guildId, null);
     const vipLines = [];
-    for (const rule of conf.extraEntries || []) {
+    const configuredEntries = Array.isArray(extraEntriesOverride) ? extraEntriesOverride : (conf.extraEntries || []);
+    for (const rule of configuredEntries) {
         const n = Math.max(0, Math.floor(Number(rule.entries ?? 0) || 0));
         if (!rule.roleId || !n) continue;
         const role = guild?.roles?.cache?.get(String(rule.roleId));
