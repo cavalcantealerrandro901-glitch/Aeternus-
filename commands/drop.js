@@ -132,7 +132,10 @@ function buildEmbed(drop, guild, authorTag) {
     const bypassBlock = (panelInfo.bypass || []).length ? '\n**Ignora requisitos**\n' + panelInfo.bypass.map((b) => '• ' + b).join('\n') : '';
 
     const conf = getSettings(guild.id).drops || {};
-    const template = getActiveTemplate(conf);
+    const hasNewModel = Boolean(drop.sorteioModelId || drop.sorteioModelName);
+    // Modelos novos têm identidade própria. O template legado do painel só
+    // deve ser aplicado aos drops que não usam o sistema novo de modelos.
+    const template = hasNewModel ? null : getActiveTemplate(conf);
     const values = {
         prize: drop.prize?.label || '—',
         winners_count: drop.winners || 1,
@@ -140,19 +143,29 @@ function buildEmbed(drop, guild, authorTag) {
         host: authorTag || 'staff',
         participants: total
     };
+    const modelTitle = hasNewModel
+        ? '🎉 ' + String(drop.sorteioModelName || 'Sorteio').slice(0, 240)
+        : replaceTemplate(template?.title || '🎁 DROP EM ANDAMENTO', values);
+    const modelDetails = hasNewModel
+        ? [
+            '**Prêmio:** ' + (drop.prize?.label || '—'),
+            '**Ganhadores:** ' + (drop.winners || 1),
+            '**Encerramento:** <t:' + endsUnix + ':R>',
+            '**Participantes:** ' + total
+        ].join('\n')
+        : replaceTemplate(template?.description || '', values);
 
     const embed = new EmbedBuilder()
         .setColor(template?.color || conf.embedColor || '#8B5CF6')
-        .setTitle(replaceTemplate(template?.title || '🎁 DROP EM ANDAMENTO', values))
+        .setTitle(modelTitle)
         .setDescription([
-            drop.sorteioModelName ? '**Modelo: ' + String(drop.sorteioModelName) + '**' : '',
-            drop.sorteioModelDescription || '',
-            replaceTemplate(template?.description || '', values),
+            hasNewModel ? (drop.sorteioModelDescription || '') : '',
+            modelDetails,
             reqLines.length ? '\n**Requisitos**\n' + reqLines.join('\n') : '',
             vipBlock,
             bypassBlock,
             blockedBlock
-        ].filter(Boolean).join('\n').slice(0, 4096))
+        ].filter(Boolean).join('\n\n').slice(0, 4096))
         .setFooter({ text: replaceTemplate(template?.footer || 'Por {host} · {participants} participante(s)', values) })
         .setTimestamp(drop.endsAt);
 
@@ -511,6 +524,8 @@ async function createDropMsg(ctx, opts) {
         const effectiveExtraEntries = [...modelEntries, ...manualEntries];
         const requirements = {
             ...(conf.requirements || {}),
+            ...(selectedSorteioModel?.bypassRoleIds?.length ? { bypassRoleIds: selectedSorteioModel.bypassRoleIds } : {}),
+            ...(selectedSorteioModel?.blockedRoleIds?.length ? { blockedRoleIds: selectedSorteioModel.blockedRoleIds } : {}),
             ...(opts.minLevel ? { minLevel: opts.minLevel } : {}),
             ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {}),
             ...(opts.minInvites ? { minInvites: opts.minInvites } : {})
@@ -624,8 +639,16 @@ async function createDropMsg(ctx, opts) {
             sorteioModelId: selectedSorteioModel?.id || null,
             sorteioModelName: selectedSorteioModel?.name || null,
             sorteioModelDescription: selectedSorteioModel?.description || null,
-            templateId: conf.templateId || 'default',
-            template: getActiveTemplate(conf) || null,
+            sorteioModelConfig: selectedSorteioModel ? {
+                prize: selectedSorteioModel.prize || null,
+                winners: selectedSorteioModel.winners || null,
+                durationLabel: selectedSorteioModel.durationLabel || null,
+                extraEntries: modelEntries,
+                bypassRoleIds: selectedSorteioModel.bypassRoleIds || [],
+                blockedRoleIds: selectedSorteioModel.blockedRoleIds || []
+            } : null,
+            templateId: selectedSorteioModel ? null : (conf.templateId || 'default'),
+            template: selectedSorteioModel ? null : (getActiveTemplate(conf) || null),
             winnerMessage: conf.winnerMessage || '',
             winnerTitle: conf.winnerTitle || '',
             winnerResultColor: conf.winnerResultColor || conf.embedColor || '#8B5CF6',
