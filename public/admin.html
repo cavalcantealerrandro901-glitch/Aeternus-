@@ -178,6 +178,10 @@
               <label class="logs-switch" for="sorteio-extra-enabled"><input id="sorteio-extra-enabled" type="checkbox"><span class="logs-switch-track" aria-hidden="true"></span><span>Ativar entradas extras</span></label>
               <p>Defina quantas entradas adicionais cada cargo receberá.</p>
             </div>
+            <div class="role-config-grid">
+              <label>Cargos que ignoram requisitos<select id="sorteio-bypass-roles" multiple></select><small>Esses cargos podem participar sem cumprir os requisitos configurados.</small></label>
+              <label>Cargos que não podem participar<select id="sorteio-blocked-roles" multiple></select><small>O bloqueio tem prioridade, mesmo se o cargo também ignorar requisitos.</small></label>
+            </div>
             <div id="sorteio-extra-config" class="sorteio-extra-config hidden">
               <datalist id="sorteio-role-options"></datalist>
               <div id="sorteio-extra-rows" class="sorteio-extra-rows"></div>
