@@ -183,10 +183,21 @@ function getRequirements(guildIdOrDrop, maybeDrop) {
     const conf = guildId ? guildDropConf(guildId) : {};
     const base = conf.requirements || {};
     const over = drop?.requirements || {};
+    // O drop guarda um retrato do modelo utilizado. Para drops antigos que já
+    // guardavam o modelId, recupera as listas diretamente do modelo salvo.
+    const savedModel = drop?.sorteioModelId
+        ? (conf.sorteioModels || []).find(model => String(model?.id) === String(drop.sorteioModelId))
+        : null;
+    const modelConfig = drop?.sorteioModelConfig || savedModel || null;
+    const usesModelRoles = Boolean(drop?.useSorteioModelConfig || drop?.sorteioModelId);
     const requiredRoleIds =
         over.requiredRoleIds || over.roles || base.requiredRoleIds || base.roles || [];
-    const blockedRoleIds = over.blockedRoleIds || base.blockedRoleIds || [];
-    const bypassRoleIds = over.bypassRoleIds || base.bypassRoleIds || [];
+    const blockedRoleIds = usesModelRoles
+        ? (Array.isArray(modelConfig?.blockedRoleIds) ? modelConfig.blockedRoleIds : [])
+        : (over.blockedRoleIds || base.blockedRoleIds || []);
+    const bypassRoleIds = usesModelRoles
+        ? (Array.isArray(modelConfig?.bypassRoleIds) ? modelConfig.bypassRoleIds : [])
+        : (over.bypassRoleIds || base.bypassRoleIds || []);
     return {
         minMessagesDay: Number(over.minMessagesDay ?? base.minMessagesDay ?? 0) || 0,
         minMessagesWeek: Number(over.minMessagesWeek ?? base.minMessagesWeek ?? 0) || 0,
@@ -260,7 +271,14 @@ function calcExtraEntries(member, drop) {
     const details = [];
     const guildId = drop?.guildId || member?.guild?.id;
     const conf = guildId ? guildDropConf(guildId) : {};
-    const configuredEntries = Array.isArray(drop?.extraEntries) ? drop.extraEntries : (conf.extraEntries || []);
+    const savedModel = drop?.sorteioModelId
+        ? (conf.sorteioModels || []).find(model => String(model?.id) === String(drop.sorteioModelId))
+        : null;
+    const modelConfig = drop?.sorteioModelConfig || savedModel || null;
+    const usesModelConfig = Boolean(drop?.useSorteioModelConfig || drop?.sorteioModelId);
+    const configuredEntries = usesModelConfig
+        ? (Array.isArray(modelConfig?.extraEntries) ? modelConfig.extraEntries : (Array.isArray(drop?.extraEntries) ? drop.extraEntries : []))
+        : (Array.isArray(drop?.extraEntries) ? drop.extraEntries : (conf.extraEntries || []));
     for (const rule of configuredEntries) {
         const roleId = String(rule.roleId || rule.value || '');
         const n = Math.max(0, Math.floor(Number(rule.entries ?? rule.amount ?? 0) || 0));
@@ -305,7 +323,9 @@ function formatDropPanelInfo(guild, guildId, extraEntriesOverride, requirementsO
     const conf = guildDropConf(guildId);
     const req = getRequirements(guildId, requirementsOverride ? { guildId, requirements: requirementsOverride } : null);
     const vipLines = [];
-    const configuredEntries = Array.isArray(extraEntriesOverride) ? extraEntriesOverride : (conf.extraEntries || []);
+    const configuredEntries = Array.isArray(extraEntriesOverride)
+        ? extraEntriesOverride
+        : (useSorteioModelConfig ? [] : (conf.extraEntries || []));
     for (const rule of configuredEntries) {
         const n = Math.max(0, Math.floor(Number(rule.entries ?? 0) || 0));
         if (!rule.roleId || !n) continue;
