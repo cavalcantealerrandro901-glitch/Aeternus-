@@ -28,6 +28,9 @@ async function main() {
     // Migração única dos saldos: roda após hidratar o Mongo e importar dados locais.
     // Se o Mongo estiver indisponível, será tentada na próxima inicialização.
     if (mongoOk) {
+        if (!hydrated?.ok) {
+            throw new Error('MongoDB conectou, mas os dados não foram carregados. Inicialização interrompida para proteger os saldos.');
+        }
         const migrateBankToWallet = require('./scripts/migrate-bank-to-wallet');
         await migrateBankToWallet();
     } else {
