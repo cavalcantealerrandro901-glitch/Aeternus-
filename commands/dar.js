@@ -37,7 +37,6 @@ module.exports = {
                     '**Tipos**',
                     '`cp <qtd>` — cristais de proeza',
                     '`eter <qtd>` — éter',
-                    '`item <id>` — arma/acessório/etc (id do catálogo)',
                     '`item <id>` — item do catálogo'
                 ].join('\n')
             );
@@ -45,7 +44,7 @@ module.exports = {
 
         const lines = [];
 
-else if (tipo === 'cp') {
+        if (tipo === 'cp') {
             const n = Math.max(0, parseInt(valor, 10) || 0);
             if (typeof cp.add === 'function') cp.add(user.id, n);
             else if (typeof cp.addCp === 'function') cp.addCp(user.id, n);
