@@ -21,8 +21,6 @@ const SLASH_NAME_MAP = {
     banco: 'ver-banco',
     depositar: 'depositar-eter',
     sacar: 'sacar-eter',
-    beg: 'pedir',
-    rob: 'roubar',
     pay: 'pagar',
     daily: 'diario',
     work: 'trabalho',
