@@ -270,36 +270,40 @@ function calcExtraEntries(member, drop) {
             details.push(`${rule.label || rule.name || 'VIP'} +${n}`);
         }
     }
-    for (const v of guildShopVips(guildId)) {
-        const roleId = String(v.roleId || '');
-        const n = Math.max(0, Math.floor(Number(v.dropEntries || v.entries || 0) || 0));
-        if (!roleId || !n) continue;
-        if (member.roles.cache.has(roleId)) {
-            if (details.some((d) => d.startsWith((v.name || 'VIP') + ' +'))) continue;
-            total += n;
-            details.push(`${v.name || 'VIP'} +${n}`);
+    // Modelos novos usam exclusivamente as entradas extras salvas no próprio modelo.
+    // Não somar VIPs da loja nem regras antigas do drop nesse caso.
+    if (!drop?.useSorteioModelConfig) {
+        for (const v of guildShopVips(guildId)) {
+            const roleId = String(v.roleId || '');
+            const n = Math.max(0, Math.floor(Number(v.dropEntries || v.entries || 0) || 0));
+            if (!roleId || !n) continue;
+            if (member.roles.cache.has(roleId)) {
+                if (details.some((d) => d.startsWith((v.name || 'VIP') + ' +'))) continue;
+                total += n;
+                details.push(`${v.name || 'VIP'} +${n}`);
+            }
         }
-    }
-    for (const rule of drop?.extraRules || []) {
-        if (rule.type === 'role' && member.roles.cache.has(String(rule.value))) {
-            const n = Number(rule.entries || 1);
-            total += n;
-            details.push(`cargo +${n}`);
-        } else if (rule.type === 'level') {
-            const level = xp.get(member.id).level || 0;
-            if (level >= Number(rule.value || 0)) {
+        for (const rule of drop?.extraRules || []) {
+            if (rule.type === 'role' && member.roles.cache.has(String(rule.value))) {
                 const n = Number(rule.entries || 1);
                 total += n;
-                details.push(`nível +${n}`);
+                details.push(`cargo +${n}`);
+            } else if (rule.type === 'level') {
+                const level = xp.get(member.id).level || 0;
+                if (level >= Number(rule.value || 0)) {
+                    const n = Number(rule.entries || 1);
+                    total += n;
+                    details.push(`nível +${n}`);
+                }
             }
         }
     }
     return { total: Math.max(1, total), details };
 }
 
-function formatDropPanelInfo(guild, guildId, extraEntriesOverride) {
+function formatDropPanelInfo(guild, guildId, extraEntriesOverride, requirementsOverride, useSorteioModelConfig = false) {
     const conf = guildDropConf(guildId);
-    const req = getRequirements(guildId, null);
+    const req = getRequirements(guildId, requirementsOverride ? { guildId, requirements: requirementsOverride } : null);
     const vipLines = [];
     const configuredEntries = Array.isArray(extraEntriesOverride) ? extraEntriesOverride : (conf.extraEntries || []);
     for (const rule of configuredEntries) {
@@ -309,12 +313,14 @@ function formatDropPanelInfo(guild, guildId, extraEntriesOverride) {
         const name = rule.label || rule.name || role?.name || 'VIP';
         vipLines.push(`• ${role ? `${role}` : name} → **+${n}** entrada(s)`);
     }
-    for (const v of guildShopVips(guildId)) {
-        const n = Math.max(0, Math.floor(Number(v.dropEntries || v.entries || 0) || 0));
-        if (!v.roleId || !n) continue;
-        if (vipLines.some((l) => l.includes(String(v.roleId)))) continue;
-        const role = guild?.roles?.cache?.get(String(v.roleId));
-        vipLines.push(`• ${role ? `${role}` : v.name || 'VIP'} → **+${n}** entrada(s)`);
+    if (!useSorteioModelConfig) {
+        for (const v of guildShopVips(guildId)) {
+            const n = Math.max(0, Math.floor(Number(v.dropEntries || v.entries || 0) || 0));
+            if (!v.roleId || !n) continue;
+            if (vipLines.some((l) => l.includes(String(v.roleId)))) continue;
+            const role = guild?.roles?.cache?.get(String(v.roleId));
+            vipLines.push(`• ${role ? `${role}` : v.name || 'VIP'} → **+${n}** entrada(s)`);
+        }
     }
     const blocked = [];
     for (const rid of req.blockedRoleIds || []) {
