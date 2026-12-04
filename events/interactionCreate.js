@@ -1,4 +1,3 @@
-const classAdvancement = require('../utils/classAdvancement');
 const { Collection } = require('discord.js');
 
 async function bridgeSlashToPrefix(interaction, cmd, client) {
@@ -91,10 +90,6 @@ module.exports = {
                 if (typeof cmd.executeSlash === 'function') {
                     try {
                         await cmd.executeSlash(interaction, client);
-                        try {
-                            const notice = classAdvancement.notifyCommand(interaction.user.id);
-                            if (notice && interaction.channel) await interaction.channel.send(notice);
-                        } catch (_) {}
                     } catch (err) {
                         if (err && (err.code === 10062 || err.code === 40060)) return;
                         console.error('[slash /' + name + ']', err);
@@ -109,10 +104,6 @@ module.exports = {
                 if (typeof cmd.execute === 'function') {
                     try {
                         await bridgeSlashToPrefix(interaction, cmd, client);
-                        try {
-                            const notice = classAdvancement.notifyCommand(interaction.user.id);
-                            if (notice && interaction.channel) await interaction.channel.send(notice);
-                        } catch (_) {}
                     } catch (err) {
                         if (err && (err.code === 10062 || err.code === 40060)) return;
                         console.error('[slash-bridge /' + name + ']', err);
