@@ -1,19 +1,15 @@
-const classAdvancement = require('../utils/classAdvancement');
 const { EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const { getPrefix, getSettings } = require('../utils/settings');
-const xp = require('../utils/xp');
 const afk = require('../utils/afk');
 const msgStats = require('../utils/msgStats');
 const antispam = require('../utils/antispam');
 const cmdLock = require('../utils/cmdLock');
 const pending = require('../utils/converterPending');
 const { rerollDrop } = require('../systems/drops');
-const { announceLevel } = require('../systems/guildModules');
 const dmPhoto = require('../utils/dmPhoto');
 const aeternusCore = require('../systems/aeternusCore');
 const gerenciar = require('../commands/gerenciar');
 
-const xpCd = new Map();
 const pendingPing = new Map();
 const afkNoticeCooldown = new Map();
 const AFK_NOTICE_COOLDOWN_MS = 30_000;
@@ -136,8 +132,7 @@ module.exports = {
                     const cmd = resolveCommand(client, name);
                     if (cmd?.execute) {
                         await cmd.execute(message, parts, client);
-                        try { const notice = classAdvancement.notifyCommand(message.author.id); if (notice) await message.channel.send(notice); } catch (_) {}
-                    }
+                        }
                 }
             } catch (e) {
                 console.error('[dm cmd]', e.message);
@@ -371,31 +366,6 @@ module.exports = {
 
                         await message.reply({ embeds: [embed] }).catch(() => {});
                         return;
-                    }
-                }
-            }
-        } catch (_) {}
-
-        try {
-            const conf = getSettings(message.guild.id).xp;
-            if (conf.enabled !== false && message.content.length >= 3) {
-                const key = `${message.guild.id}:${message.author.id}`;
-                const now = Date.now();
-                const cd = (conf.cooldownSec || 45) * 1000;
-                if (!xpCd.has(key) || now - xpCd.get(key) > cd) {
-                    xpCd.set(key, now);
-                    const gain =
-                        (conf.min || 30) +
-                        Math.floor(
-                            Math.random() * ((conf.max || 77) - (conf.min || 30) + 1)
-                        );
-                    const res = xp.addXp(message.author.id, gain);
-                    if (res.leveled) {
-                        const lvlRes = await announceLevel(message, res);
-                        const lvlMsg = lvlRes?.message || lvlRes;
-                        if (lvlMsg && !lvlRes?.sticky) {
-                            setTimeout(() => lvlMsg.delete().catch(() => {}), 7000);
-                        }
                     }
                 }
             }
