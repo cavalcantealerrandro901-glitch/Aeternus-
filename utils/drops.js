@@ -319,13 +319,19 @@ function calcExtraEntries(member, drop) {
     return { total: Math.max(1, total), details };
 }
 
-function formatDropPanelInfo(guild, guildId, extraEntriesOverride, requirementsOverride, useSorteioModelConfig = false) {
+function formatDropPanelInfo(guild, guildId, extraEntriesOverride, requirementsOverride, useSorteioModelConfig = false, sorteioModelId = null, sorteioModelConfig = null) {
     const conf = guildDropConf(guildId);
-    const req = getRequirements(guildId, requirementsOverride ? { guildId, requirements: requirementsOverride } : null);
+    const savedModel = sorteioModelId
+        ? (conf.sorteioModels || []).find(model => String(model?.id) === String(sorteioModelId))
+        : null;
+    const modelConfig = sorteioModelConfig || savedModel || null;
+    const req = getRequirements(guildId, useSorteioModelConfig
+        ? { guildId, sorteioModelId, useSorteioModelConfig: true, sorteioModelConfig: modelConfig, requirements: requirementsOverride || {} }
+        : (requirementsOverride ? { guildId, requirements: requirementsOverride } : null));
     const vipLines = [];
-    const configuredEntries = Array.isArray(extraEntriesOverride)
-        ? extraEntriesOverride
-        : (useSorteioModelConfig ? [] : (conf.extraEntries || []));
+    const configuredEntries = useSorteioModelConfig
+        ? (Array.isArray(modelConfig?.extraEntries) ? modelConfig.extraEntries : (Array.isArray(extraEntriesOverride) ? extraEntriesOverride : []))
+        : (Array.isArray(extraEntriesOverride) ? extraEntriesOverride : (conf.extraEntries || []));
     for (const rule of configuredEntries) {
         const n = Math.max(0, Math.floor(Number(rule.entries ?? 0) || 0));
         if (!rule.roleId || !n) continue;
