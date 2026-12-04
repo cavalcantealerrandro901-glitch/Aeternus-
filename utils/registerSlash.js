@@ -13,7 +13,7 @@ const CATEGORY = {
     verificar: 'servidor', msg: 'servidor', invites: 'servidor', cargo: 'servidor', role: 'servidor',
     ranking: 'servidor', afk: 'utilidades', help: 'utilidades', ping: 'utilidades',
     calc: 'utilidades', j: 'utilidades', quiz: 'diversao', pvp: 'rpg', rank: 'rpg',
-    xp: 'rpg', arena: 'rpg', classe: 'rpg', atributos: 'rpg', avanco: 'rpg',
+    arena: 'rpg',
     play: 'musica', pause: 'musica', resume: 'musica', skip: 'musica', stop: 'musica',
     queue: 'musica', volume: 'musica', nowplaying: 'musica', loop: 'musica'
 };
@@ -30,8 +30,7 @@ const LABELS = {
     verificar: 'verificar', msg: 'mensagens', invites: 'convites', cargo: 'cargo',
     role: 'alternarcargo', ranking: 'ranking', afk: 'ausente', help: 'ajuda',
     ping: 'latencia', calc: 'calculadora', j: 'jogador', quiz: 'quiz', pvp: 'pvp',
-    rank: 'rank', xp: 'nivel', arena: 'arena', classe: 'classe', atributos: 'atributos',
-    avanco: 'avanco', play: 'tocar', pause: 'pausar', resume: 'continuar', skip: 'pular',
+    rank: 'rank', arena: 'arena', play: 'tocar', pause: 'pausar', resume: 'continuar', skip: 'pular',
     stop: 'parar', queue: 'fila', volume: 'volume', nowplaying: 'tocando', loop: 'repetir'
 };
 
@@ -58,7 +57,7 @@ const GROUP_DESCRIPTIONS = {
     servidor: 'Configurações e ferramentas do servidor',
     utilidades: 'Comandos úteis do Aeternus',
     diversao: 'Jogos e diversão',
-    rpg: 'Aventura, classes e progressão',
+    rpg: 'Arena e combate',
     musica: 'Reprodução e controle de música',
     geral: 'Outros comandos'
 };
