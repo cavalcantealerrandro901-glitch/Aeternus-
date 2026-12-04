@@ -332,6 +332,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-extra-enabled').checked = false;
     $('sorteio-extra-config').classList.add('hidden');
     $('sorteio-extra-rows').innerHTML = '';
+    ['sorteio-bypass-roles', 'sorteio-blocked-roles'].forEach(id => {
+      const select = $(id);
+      if (select) Array.from(select.options).forEach(option => { option.selected = false; });
+    });
   }
 
   function addSorteioExtraRow(entry = {}) {
@@ -443,6 +447,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-model-name').value = model.name || '';
     $('sorteio-model-description').value = model.description || '';
     $('sorteio-model-default').checked = model.isDefault === true;
+    fillMultiSelect('sorteio-bypass-roles', dropData?.roles || [], model.bypassRoleIds || []);
+    fillMultiSelect('sorteio-blocked-roles', dropData?.roles || [], model.blockedRoleIds || []);
     const extraEntries = Array.isArray(model.extraEntries) ? model.extraEntries : [];
     $('sorteio-extra-enabled').checked = extraEntries.length > 0;
     $('sorteio-extra-config').classList.toggle('hidden', extraEntries.length === 0);
@@ -496,7 +502,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       name: $('sorteio-model-name').value.trim(),
       description: $('sorteio-model-description').value.trim(),
       isDefault: $('sorteio-model-default').checked,
-      extraEntries: $('sorteio-extra-enabled').checked ? collectSorteioExtraEntries() : []
+      extraEntries: $('sorteio-extra-enabled').checked ? collectSorteioExtraEntries() : [],
+      bypassRoleIds: selectedValues('sorteio-bypass-roles'),
+      blockedRoleIds: selectedValues('sorteio-blocked-roles')
     };
     if (payload.extraEntries.some(entry => !entry.roleId)) {
       feedback.textContent = 'Selecione um cargo válido da lista para cada entrada extra.';
