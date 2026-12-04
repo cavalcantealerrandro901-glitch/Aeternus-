@@ -10,7 +10,8 @@
     "termux": "node index.js",
     "termux:setup": "bash scripts/termux-setup.sh",
     "build": "node inject.js",
-    "postinstall": "node inject.js"
+    "postinstall": "node inject.js",
+    "migrate:bank-to-wallet": "node scripts/migrate-bank-to-wallet.js"
   },
   "dependencies": {
     "@img/sharp-wasm32": "^0.35.5",
