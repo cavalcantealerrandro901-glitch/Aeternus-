@@ -262,6 +262,12 @@ module.exports = {
         .addRoleOption((o) =>
             o.setName('cargo_extra').setDescription('Cargo que receberá entradas extras').setRequired(false)
         )
+        .addRoleOption((o) =>
+            o.setName('cargo_ignora_requisitos').setDescription('Cargo que poderá ignorar os requisitos').setRequired(false)
+        )
+        .addRoleOption((o) =>
+            o.setName('cargo_bloqueado').setDescription('Cargo impedido de participar deste drop').setRequired(false)
+        )
         .addIntegerOption((o) =>
             o.setName('entradas_extra').setDescription('Entradas extras para o cargo (padrão: 1)').setRequired(false).setMinValue(1).setMaxValue(100)
         )
@@ -355,6 +361,8 @@ module.exports = {
             modelId: i.options.getString('modelo') || null,
             extraRoleId: i.options.getRole('cargo_extra')?.id || null,
             extraRoleEntries: i.options.getInteger('entradas_extra') || 1,
+            bypassRoleId: i.options.getRole('cargo_ignora_requisitos')?.id || null,
+            blockedRoleId: i.options.getRole('cargo_bloqueado')?.id || null,
             minLevel: i.options.getInteger('req_level') || 0,
             minMessagesDay: i.options.getInteger('req_mensagens') || 0,
             minInvites: i.options.getInteger('req_convites') || 0,
@@ -527,14 +535,16 @@ async function createDropMsg(ctx, opts) {
             : (Array.isArray(conf.extraEntries) ? conf.extraEntries : []);
         const manualEntries = opts.extraRoleId ? [{ roleId: opts.extraRoleId, entries: Math.max(1, Math.min(100, Number(opts.extraRoleEntries) || 1)), label: 'Cargo extra' }] : [];
         const effectiveExtraEntries = [...modelEntries, ...manualEntries];
+        const baseBypassRoles = selectedSorteioModel
+            ? (Array.isArray(selectedSorteioModel.bypassRoleIds) ? selectedSorteioModel.bypassRoleIds : [])
+            : (Array.isArray(conf.requirements?.bypassRoleIds) ? conf.requirements.bypassRoleIds : []);
+        const baseBlockedRoles = selectedSorteioModel
+            ? (Array.isArray(selectedSorteioModel.blockedRoleIds) ? selectedSorteioModel.blockedRoleIds : [])
+            : (Array.isArray(conf.requirements?.blockedRoleIds) ? conf.requirements.blockedRoleIds : []);
         const requirements = {
             ...(conf.requirements || {}),
-            // Quando há modelo novo, suas listas são autoritativas:
-            // arrays vazios também limpam os cargos herdados do painel antigo.
-            ...(selectedSorteioModel ? {
-                bypassRoleIds: Array.isArray(selectedSorteioModel.bypassRoleIds) ? selectedSorteioModel.bypassRoleIds : [],
-                blockedRoleIds: Array.isArray(selectedSorteioModel.blockedRoleIds) ? selectedSorteioModel.blockedRoleIds : []
-            } : {}),
+            bypassRoleIds: [...new Set([...baseBypassRoles, ...(opts.bypassRoleId ? [opts.bypassRoleId] : [])].map(String))],
+            blockedRoleIds: [...new Set([...baseBlockedRoles, ...(opts.blockedRoleId ? [opts.blockedRoleId] : [])].map(String))],
             ...(opts.minLevel ? { minLevel: opts.minLevel } : {}),
             ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {}),
             ...(opts.minInvites ? { minInvites: opts.minInvites } : {})
