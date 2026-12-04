@@ -26,17 +26,11 @@ function sum(map) {
     return Object.values(map).reduce((total, value) => total + value, 0);
 }
 
-async function main() {
+async function migrateBankToWallet() {
     console.log('🏦 Aeternus · Migração banco → carteira');
 
-    const connected = await connect();
-    if (!connected || !isConnected()) {
+    if (!isConnected() || !store.isHydrated()) {
         throw new Error('MongoDB não conectado. Migração cancelada para proteger os saldos.');
-    }
-
-    const hydrated = await store.hydrate();
-    if (!hydrated?.ok) {
-        throw new Error('Não foi possível carregar os dados do MongoDB.');
     }
 
     let state = store.load(MIGRATION_KEY, null);
@@ -160,15 +154,29 @@ async function main() {
     console.log(JSON.stringify(summary, null, 2));
 }
 
-main()
-    .catch((error) => {
-        console.error('❌ Migração cancelada/falhou:', error.message);
-        process.exitCode = 1;
-    })
-    .finally(async () => {
+module.exports = migrateBankToWallet;
+
+// Execução manual continua disponível pelo npm run migrate:bank-to-wallet.
+if (require.main === module) {
+    (async () => {
         try {
-            await store.flush();
-            const { mongoose } = require('../utils/mongo');
-            await mongoose.disconnect();
-        } catch (_) {}
-    });
+            const connected = await connect();
+            if (!connected || !isConnected()) {
+                throw new Error('MongoDB não conectado. Migração cancelada para proteger os saldos.');
+            }
+            const hydrated = await store.hydrate();
+            if (!hydrated?.ok) throw new Error('Não foi possível carregar os dados do MongoDB.');
+            await store.migrateLocalToMongo();
+            await migrateBankToWallet();
+        } catch (error) {
+            console.error('❌ Migração cancelada/falhou:', error.message);
+            process.exitCode = 1;
+        } finally {
+            try {
+                await store.flush();
+                const { mongoose } = require('../utils/mongo');
+                await mongoose.disconnect();
+            } catch (_) {}
+        }
+    })();
+}
