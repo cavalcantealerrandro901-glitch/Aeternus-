@@ -25,6 +25,15 @@ async function main() {
         }
     }
 
+    // Migração única dos saldos: roda após hidratar o Mongo e importar dados locais.
+    // Se o Mongo estiver indisponível, será tentada na próxima inicialização.
+    if (mongoOk) {
+        const migrateBankToWallet = require('./scripts/migrate-bank-to-wallet');
+        await migrateBankToWallet();
+    } else {
+        console.warn('🏦 Migração banco→carteira aguardando MongoDB; será tentada no próximo boot.');
+    }
+
     const token = getToken();
     if (!token) {
         console.error(
