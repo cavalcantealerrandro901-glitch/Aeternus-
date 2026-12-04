@@ -126,7 +126,7 @@ function buildEmbed(drop, guild, authorTag) {
         if (names.length) reqLines.push('• Cargo exigido: ' + names.join(', '));
     }
 
-    const panelInfo = drops.formatDropPanelInfo(guild, guild.id, drop.extraEntries, drop.requirements, Boolean(drop.sorteioModelId));
+    const panelInfo = drops.formatDropPanelInfo(guild, guild.id, drop.extraEntries, drop.requirements, Boolean(drop.useSorteioModelConfig || drop.sorteioModelId));
     const vipBlock = panelInfo.vipLines.length ? '\n**Entradas extras**\n' + panelInfo.vipLines.join('\n') : '';
     const blockedBlock = panelInfo.blocked.length ? '\n**Não pode participar**\n' + panelInfo.blocked.map((b) => '• ' + b).join('\n') : '';
     const bypassBlock = (panelInfo.bypass || []).length ? '\n**Ignora requisitos**\n' + panelInfo.bypass.map((b) => '• ' + b).join('\n') : '';
