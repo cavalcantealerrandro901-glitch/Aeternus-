@@ -14,6 +14,10 @@ const { schedule } = require('../systems/drops');
 
 const LIST_PAGE = 10;
 
+// Evita publicar duas vezes se o evento de mensagem for processado por listeners duplicados.
+const processedPrefixDropMessages = new Map();
+const PREFIX_DROP_DEDUPE_TTL = 2 * 60 * 1000;
+
 /** Participar + Sair na mesma linha; Participantes ao lado */
 function joinRow(dropId, count = 0) {
     const n = Math.max(0, Number(count) || 0);
@@ -303,6 +307,21 @@ module.exports = {
     },
 
     async execute(message, args) {
+        // A mesma mensagem do Discord só pode gerar um drop, mesmo que
+        // messageCreate seja disparado mais de uma vez por listeners duplicados.
+        const messageId = String(message?.id || '');
+        if (messageId) {
+            const now = Date.now();
+            for (const [id, at] of processedPrefixDropMessages) {
+                if (now - at > PREFIX_DROP_DEDUPE_TTL) processedPrefixDropMessages.delete(id);
+            }
+            if (processedPrefixDropMessages.has(messageId)) return null;
+            processedPrefixDropMessages.set(messageId, now);
+            while (processedPrefixDropMessages.size > 5000) {
+                processedPrefixDropMessages.delete(processedPrefixDropMessages.keys().next().value);
+            }
+        }
+
         if (!message.member || !message.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
             return message.reply('❌ Precisa de **Gerenciar Servidor**.');
         }
