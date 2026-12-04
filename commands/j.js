@@ -109,7 +109,7 @@ module.exports = {
             if (player.has(message.author.id)) return message.reply('Você já tem perfil.');
             if (typeof player.create === 'function') {
                 player.create(message.author.id, { name: message.author.username });
-                return message.reply('Personagem criado. Use `O.j perfil` e `O.classe`.');
+                return message.reply('Personagem criado. Use `O.j perfil` para ver seu perfil.');
             }
             return message.reply('Sistema indisponível.');
         }
