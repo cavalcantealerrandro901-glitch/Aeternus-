@@ -260,7 +260,8 @@ function calcExtraEntries(member, drop) {
     const details = [];
     const guildId = drop?.guildId || member?.guild?.id;
     const conf = guildId ? guildDropConf(guildId) : {};
-    for (const rule of conf.extraEntries || []) {
+    const configuredEntries = Array.isArray(drop?.extraEntries) ? drop.extraEntries : (conf.extraEntries || []);
+    for (const rule of configuredEntries) {
         const roleId = String(rule.roleId || rule.value || '');
         const n = Math.max(0, Math.floor(Number(rule.entries ?? rule.amount ?? 0) || 0));
         if (!roleId || !n) continue;
