@@ -510,9 +510,12 @@ async function createDropMsg(ctx, opts) {
         const conf = (getSettings(guild.id) || {}).drops || {};
         const sorteioModels = Array.isArray(conf.sorteioModels) ? conf.sorteioModels : [];
         const defaultSorteioModel = sorteioModels.find(model => model && model.isDefault === true) || null;
+        // Sem modelo informado: prioriza o padrão; se nenhum estiver marcado,
+        // usa o modelo mais recente salvo (a lista é organizada do mais novo ao mais antigo).
+        const fallbackSorteioModel = defaultSorteioModel || sorteioModels[0] || null;
         const selectedSorteioModel = opts.modelId
             ? sorteioModels.find(model => model && String(model.id) === String(opts.modelId)) || null
-            : defaultSorteioModel;
+            : fallbackSorteioModel;
         if (opts.modelId && !selectedSorteioModel) {
             const msg = '❌ O modelo selecionado não existe mais. Escolha outro modelo.';
             if (opts.isSlash) await ctx.editReply({ content: msg }).catch(() => {});
