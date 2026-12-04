@@ -530,7 +530,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderExtraEntries(d.extraEntries || []);
     renderTemplates(d.templates || []);
     renderSorteioModels(d.sorteioModels || []);
-    fillSorteioRoleSelects();
     fillSorteioRoleOptions();
     $('drop-template').value = d.templateId || 'default';
     $('drop-winner-title').value = d.winnerTitle || '';
