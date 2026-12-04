@@ -145,6 +145,7 @@ function startWeb(client) {
             id: existingIndex >= 0 ? modelId : 'sorteio-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
             name,
             description,
+            isDefault: body.isDefault === true,
             prize: previous.prize || 'Não definido',
             winners: previous.winners || 1,
             durationLabel: previous.durationLabel || 'Não definida',
@@ -164,6 +165,11 @@ function startWeb(client) {
         };
         if (existingIndex >= 0) models[existingIndex] = model;
         else models.unshift(model);
+        if (model.isDefault) {
+            models.forEach(item => {
+                if (item.id !== model.id) item.isDefault = false;
+            });
+        }
         setSettings(req.params.id, { drops: { sorteioModels: models.slice(0, 100) } });
         return res.json({ ok: true, model, sorteioModels: models.slice(0, 100) });
     });
