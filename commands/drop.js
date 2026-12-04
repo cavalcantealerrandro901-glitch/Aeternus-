@@ -454,6 +454,7 @@ async function createDropMsg(ctx, opts) {
         }
 
         const conf = (getSettings(guild.id) || {}).drops || {};
+        const defaultSorteioModel = (Array.isArray(conf.sorteioModels) ? conf.sorteioModels : []).find(model => model && model.isDefault === true) || null;
         if (conf.enabled === false) {
             const msg = '❌ Drops desativados no painel.';
             if (isSlash) await ctx.editReply({ content: msg }).catch(() => {});
@@ -555,6 +556,7 @@ async function createDropMsg(ctx, opts) {
             createdBy: author.id,
             createdByTag: author.tag,
             requirements: conf.requirements || {},
+            extraEntries: Array.isArray(defaultSorteioModel?.extraEntries) ? defaultSorteioModel.extraEntries : (conf.extraEntries || []),
             templateId: conf.templateId || 'default',
             template: getActiveTemplate(conf) || null,
             winnerMessage: conf.winnerMessage || '',
