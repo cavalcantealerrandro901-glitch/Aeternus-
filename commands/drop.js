@@ -614,8 +614,18 @@ async function createDropMsg(ctx, opts) {
                 participants: {},
                 requirements,
                 requireDaily: opts.requireDaily === true,
+                // O embed inicial precisa receber o mesmo retrato do modelo
+                // que será salvo no drop; sem isso ele caía nas entradas globais antigas.
+                extraEntries: effectiveExtraEntries,
+                useSorteioModelConfig: Boolean(selectedSorteioModel),
+                sorteioModelId: selectedSorteioModel?.id || null,
                 sorteioModelName: selectedSorteioModel?.name || null,
                 sorteioModelDescription: selectedSorteioModel?.description || null,
+                sorteioModelConfig: selectedSorteioModel ? {
+                    extraEntries: modelEntries,
+                    bypassRoleIds: selectedSorteioModel.bypassRoleIds || [],
+                    blockedRoleIds: selectedSorteioModel.blockedRoleIds || []
+                } : null,
                 guildId: guild.id,
                 templateId: conf.templateId || 'default'
             },
