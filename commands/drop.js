@@ -9,6 +9,7 @@ const {
 } = require('discord.js');
 const drops = require('../utils/drops');
 const { getSettings, getPrefix } = require('../utils/settings');
+const daily = require('../utils/daily');
 const { schedule } = require('../systems/drops');
 
 const LIST_PAGE = 10;
@@ -113,6 +114,8 @@ function buildEmbed(drop, guild, authorTag) {
     const req = drops.getRequirements(guild.id, drop);
     const reqLines = [];
     if (req.minLevel > 0) reqLines.push('• Nível mínimo: **' + req.minLevel + '**');
+    if (req.minMessagesDay > 0) reqLines.push('• Mensagens hoje: **' + req.minMessagesDay + '**');
+    if (drop.requireDaily) reqLines.push('• Daily resgatado: **obrigatório**');
     if (req.minMessagesDay > 0) reqLines.push('• Mensagens no dia: **' + req.minMessagesDay + '**');
     if (req.minMessagesWeek > 0) reqLines.push('• Mensagens na semana: **' + req.minMessagesWeek + '**');
     if (req.minMessagesMonth > 0) reqLines.push('• Mensagens no mês: **' + req.minMessagesMonth + '**');
@@ -143,6 +146,7 @@ function buildEmbed(drop, guild, authorTag) {
         .setColor(template?.color || conf.embedColor || '#8B5CF6')
         .setTitle(replaceTemplate(template?.title || '🎁 DROP EM ANDAMENTO', values))
         .setDescription([
+            drop.sorteioModelDescription ? '**' + String(drop.sorteioModelName || 'Modelo') + '**\n' + String(drop.sorteioModelDescription) : '',
             replaceTemplate(template?.description || '', values),
             reqLines.length ? '\n**Requisitos**\n' + reqLines.join('\n') : '',
             vipBlock,
@@ -237,18 +241,28 @@ module.exports = {
                 .setMaxValue(20)
         )
         .addStringOption((o) =>
-            o
-                .setName('premio')
-                .setDescription('Prêmio (ex: 10000 eter | Nitro 1 mês)')
-                .setRequired(true)
+            o.setName('premio').setDescription('O que será sorteado (ex: 10000 eter | Nitro)').setRequired(true)
+        )
+        .addStringOption((o) =>
+            o.setName('modelo').setDescription('Modelo do painel; vazio usa o modelo padrão').setRequired(false).setAutocomplete(true)
+        )
+        .addRoleOption((o) =>
+            o.setName('cargo_extra').setDescription('Cargo que receberá entradas extras').setRequired(false)
         )
         .addIntegerOption((o) =>
-            o
-                .setName('quantidade')
-                .setDescription('Quantos drops iguais criar neste chat (1–10)')
-                .setRequired(false)
-                .setMinValue(1)
-                .setMaxValue(10)
+            o.setName('entradas_extra').setDescription('Entradas extras para o cargo (padrão: 1)').setRequired(false).setMinValue(1).setMaxValue(100)
+        )
+        .addIntegerOption((o) =>
+            o.setName('req_level').setDescription('Nível mínimo para participar').setRequired(false).setMinValue(1).setMaxValue(500)
+        )
+        .addIntegerOption((o) =>
+            o.setName('req_mensagens').setDescription('Mensagens mínimas enviadas hoje').setRequired(false).setMinValue(1).setMaxValue(100000)
+        )
+        .addBooleanOption((o) =>
+            o.setName('req_daily').setDescription('Exigir resgate do /daily de hoje').setRequired(false)
+        )
+        .addIntegerOption((o) =>
+            o.setName('quantidade').setDescription('Quantos drops iguais criar neste chat (1–10)').setRequired(false).setMinValue(1).setMaxValue(10)
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
@@ -306,18 +320,21 @@ module.exports = {
         const winners = Math.max(1, Math.min(20, i.options.getInteger('ganhadores', true) || 1));
         const premio = i.options.getString('premio', true);
         const qtd = Math.min(MAX_BATCH, Math.max(1, i.options.getInteger('quantidade') || 1));
+        const opts = {
+            tempo, winners, premio, isSlash: true, silent: true,
+            modelId: i.options.getString('modelo') || null,
+            extraRoleId: i.options.getRole('cargo_extra')?.id || null,
+            extraRoleEntries: i.options.getInteger('entradas_extra') || 1,
+            minLevel: i.options.getInteger('req_level') || 0,
+            minMessagesDay: i.options.getInteger('req_mensagens') || 0,
+            requireDaily: i.options.getBoolean('req_daily') === true
+        };
 
         let created = 0;
         let lastErr = null;
         for (let n = 0; n < qtd; n++) {
             try {
-                const d = await createDropMsg(i, {
-                    tempo: tempo,
-                    winners: winners,
-                    premio: premio,
-                    isSlash: true,
-                    silent: true
-                });
+                const d = await createDropMsg(i, opts);
                 if (d) created++;
             } catch (e) {
                 lastErr = e;
@@ -400,6 +417,12 @@ module.exports = {
             }
 
             const member = interaction.member;
+            if (drop.requireDaily && !daily.status(interaction.user.id, interaction.guild?.id).claimed) {
+                return interaction.reply({
+                    content: '🎁 Você precisa resgatar o **/daily** de hoje antes de participar deste sorteio.',
+                    flags: MessageFlags.Ephemeral
+                });
+            }
             const check = drops.canJoin
                 ? drops.canJoin(member, drop)
                 : drops.checkRequirements
@@ -454,7 +477,25 @@ async function createDropMsg(ctx, opts) {
         }
 
         const conf = (getSettings(guild.id) || {}).drops || {};
-        const defaultSorteioModel = (Array.isArray(conf.sorteioModels) ? conf.sorteioModels : []).find(model => model && model.isDefault === true) || null;
+        const sorteioModels = Array.isArray(conf.sorteioModels) ? conf.sorteioModels : [];
+        const defaultSorteioModel = sorteioModels.find(model => model && model.isDefault === true) || null;
+        const selectedSorteioModel = opts.modelId
+            ? sorteioModels.find(model => model && String(model.id) === String(opts.modelId)) || null
+            : defaultSorteioModel;
+        if (opts.modelId && !selectedSorteioModel) {
+            const msg = '❌ O modelo selecionado não existe mais. Escolha outro modelo.';
+            if (opts.isSlash) await ctx.editReply({ content: msg }).catch(() => {});
+            else if (ctx.reply) await ctx.reply(msg).catch(() => {});
+            return null;
+        }
+        const modelEntries = Array.isArray(selectedSorteioModel?.extraEntries) ? selectedSorteioModel.extraEntries : (conf.extraEntries || []);
+        const manualEntries = opts.extraRoleId ? [{ roleId: opts.extraRoleId, entries: Math.max(1, Math.min(100, Number(opts.extraRoleEntries) || 1)), label: 'Cargo extra' }] : [];
+        const effectiveExtraEntries = [...modelEntries, ...manualEntries];
+        const requirements = {
+            ...(conf.requirements || {}),
+            ...(opts.minLevel ? { minLevel: opts.minLevel } : {}),
+            ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {})
+        };
         if (conf.enabled === false) {
             const msg = '❌ Drops desativados no painel.';
             if (isSlash) await ctx.editReply({ content: msg }).catch(() => {});
@@ -518,7 +559,10 @@ async function createDropMsg(ctx, opts) {
                 winners: winners,
                 endsAt: endsAt,
                 participants: {},
-                requirements: conf.requirements || {},
+                requirements,
+                requireDaily: opts.requireDaily === true,
+                sorteioModelName: selectedSorteioModel?.name || null,
+                sorteioModelDescription: selectedSorteioModel?.description || null,
                 guildId: guild.id,
                 templateId: conf.templateId || 'default'
             },
@@ -555,10 +599,12 @@ async function createDropMsg(ctx, opts) {
             participants: {},
             createdBy: author.id,
             createdByTag: author.tag,
-            requirements: conf.requirements || {},
-            extraEntries: Array.isArray(defaultSorteioModel?.extraEntries) ? defaultSorteioModel.extraEntries : (conf.extraEntries || []),
-            sorteioModelId: defaultSorteioModel?.id || null,
-            sorteioModelName: defaultSorteioModel?.name || null,
+            requirements,
+            requireDaily: opts.requireDaily === true,
+            extraEntries: effectiveExtraEntries,
+            sorteioModelId: selectedSorteioModel?.id || null,
+            sorteioModelName: selectedSorteioModel?.name || null,
+            sorteioModelDescription: selectedSorteioModel?.description || null,
             templateId: conf.templateId || 'default',
             template: getActiveTemplate(conf) || null,
             winnerMessage: conf.winnerMessage || '',
