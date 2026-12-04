@@ -326,6 +326,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-model-form').reset();
     $('sorteio-model-id').value = '';
     $('sorteio-model-description').value = '';
+    $('sorteio-model-default').checked = false;
     $('sorteio-model-feedback').textContent = '';
     $('sorteio-model-save').textContent = 'Salvar modelo';
     $('sorteio-extra-enabled').checked = false;
@@ -412,6 +413,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       top.append(name);
       const details = document.createElement('p');
       details.textContent = model.description || 'Sem descrição.';
+      if (model.isDefault) {
+        const defaultTag = document.createElement('small');
+        defaultTag.className = 'setting-current-value';
+        defaultTag.textContent = '★ Modelo padrão de todos os sorteios';
+        card.append(top, details, defaultTag);
+      } else {
+        card.append(top, details);
+      }
       const meta = document.createElement('small');
       meta.textContent = 'Criado em ' + formatDate(model.createdAt);
       const actions = document.createElement('div');
@@ -423,7 +432,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       remove.type = 'button'; remove.className = 'btn btn-danger'; remove.textContent = 'Excluir';
       remove.addEventListener('click', () => deleteSorteioModel(model.id));
       actions.append(edit, remove);
-      card.append(top, details, meta, actions);
+      card.append(meta, actions);
       wrap.appendChild(card);
     });
   }
@@ -433,6 +442,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('sorteio-model-id').value = model.id || '';
     $('sorteio-model-name').value = model.name || '';
     $('sorteio-model-description').value = model.description || '';
+    $('sorteio-model-default').checked = model.isDefault === true;
     const extraEntries = Array.isArray(model.extraEntries) ? model.extraEntries : [];
     $('sorteio-extra-enabled').checked = extraEntries.length > 0;
     $('sorteio-extra-config').classList.toggle('hidden', extraEntries.length === 0);
@@ -485,6 +495,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       id: $('sorteio-model-id').value || undefined,
       name: $('sorteio-model-name').value.trim(),
       description: $('sorteio-model-description').value.trim(),
+      isDefault: $('sorteio-model-default').checked,
       extraEntries: $('sorteio-extra-enabled').checked ? collectSorteioExtraEntries() : []
     };
     if (payload.extraEntries.some(entry => !entry.roleId)) {
