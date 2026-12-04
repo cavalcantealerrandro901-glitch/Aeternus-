@@ -124,7 +124,7 @@ function buildEmbed(drop, guild, authorTag) {
         if (names.length) reqLines.push('• Cargo exigido: ' + names.join(', '));
     }
 
-    const panelInfo = drops.formatDropPanelInfo(guild, guild.id);
+    const panelInfo = drops.formatDropPanelInfo(guild, guild.id, drop.extraEntries);
     const vipBlock = panelInfo.vipLines.length ? '\n**Entradas extras**\n' + panelInfo.vipLines.join('\n') : '';
     const blockedBlock = panelInfo.blocked.length ? '\n**Não pode participar**\n' + panelInfo.blocked.map((b) => '• ' + b).join('\n') : '';
     const bypassBlock = (panelInfo.bypass || []).length ? '\n**Ignora requisitos**\n' + panelInfo.bypass.map((b) => '• ' + b).join('\n') : '';
@@ -557,6 +557,8 @@ async function createDropMsg(ctx, opts) {
             createdByTag: author.tag,
             requirements: conf.requirements || {},
             extraEntries: Array.isArray(defaultSorteioModel?.extraEntries) ? defaultSorteioModel.extraEntries : (conf.extraEntries || []),
+            sorteioModelId: defaultSorteioModel?.id || null,
+            sorteioModelName: defaultSorteioModel?.name || null,
             templateId: conf.templateId || 'default',
             template: getActiveTemplate(conf) || null,
             winnerMessage: conf.winnerMessage || '',
