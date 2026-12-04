@@ -188,7 +188,7 @@ function getRequirements(guildIdOrDrop, maybeDrop) {
     const savedModel = drop?.sorteioModelId
         ? (conf.sorteioModels || []).find(model => String(model?.id) === String(drop.sorteioModelId))
         : null;
-    const modelConfig = drop?.sorteioModelConfig || savedModel || null;
+    const modelConfig = savedModel || drop?.sorteioModelConfig || null;
     const usesModelRoles = Boolean(drop?.useSorteioModelConfig || drop?.sorteioModelId);
     const requiredRoleIds =
         over.requiredRoleIds || over.roles || base.requiredRoleIds || base.roles || [];
@@ -324,7 +324,7 @@ function formatDropPanelInfo(guild, guildId, extraEntriesOverride, requirementsO
     const savedModel = sorteioModelId
         ? (conf.sorteioModels || []).find(model => String(model?.id) === String(sorteioModelId))
         : null;
-    const modelConfig = sorteioModelConfig || savedModel || null;
+    const modelConfig = savedModel || sorteioModelConfig || null;
     const req = getRequirements(guildId, useSorteioModelConfig
         ? { guildId, sorteioModelId, useSorteioModelConfig: true, sorteioModelConfig: modelConfig, requirements: requirementsOverride || {} }
         : (requirementsOverride ? { guildId, requirements: requirementsOverride } : null));
