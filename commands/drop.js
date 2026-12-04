@@ -145,13 +145,14 @@ function buildEmbed(drop, guild, authorTag) {
         .setColor(template?.color || conf.embedColor || '#8B5CF6')
         .setTitle(replaceTemplate(template?.title || '🎁 DROP EM ANDAMENTO', values))
         .setDescription([
-            drop.sorteioModelDescription ? '**' + String(drop.sorteioModelName || 'Modelo') + '**\n' + String(drop.sorteioModelDescription) : '',
+            drop.sorteioModelName ? '**Modelo: ' + String(drop.sorteioModelName) + '**' : '',
+            drop.sorteioModelDescription || '',
             replaceTemplate(template?.description || '', values),
             reqLines.length ? '\n**Requisitos**\n' + reqLines.join('\n') : '',
             vipBlock,
             bypassBlock,
             blockedBlock
-        ].filter(Boolean).join('\n'))
+        ].filter(Boolean).join('\n').slice(0, 4096))
         .setFooter({ text: replaceTemplate(template?.footer || 'Por {host} · {participants} participante(s)', values) })
         .setTimestamp(drop.endsAt);
 
