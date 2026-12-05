@@ -21,16 +21,16 @@ function inviteEmbed() {
                 'Voce ainda **nao tem um perfil** no Aeternus.',
                 '',
                 'No perfil voce define:',
-                '- **Nome** de aventureiro',
+                '- **Nome** do perfil',
                 '- **Classe** (Mago, Arqueiro, Tanque, Healer...)',
-                '- **Foto** do personagem',
+                '- **Foto** do perfil',
                 '',
-                'Depois use `O.j perfil` no servidor para ver sua ficha.',
+                'Depois use `O.j perfil` no servidor para ver seu perfil.',
                 '',
                 'Clique no botao abaixo para comecar.'
             ].join('\n')
         )
-        .setFooter({ text: 'Aeternus · RPG' });
+        .setFooter({ text: 'Aeternus · Perfil' });
 }
 
 function inviteRow() {
