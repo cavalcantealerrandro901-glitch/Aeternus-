@@ -1,6 +1,5 @@
 const store = require('./store');
 const eter = require('./eter');
-const xp = require('./xp');
 const msgStats = require('./msgStats');
 const invites = require('./invites');
 const { getSettings } = require('./settings');
@@ -40,20 +39,16 @@ function formatDuration(ms) {
 /**
  * Prêmio:
  * - "10000 eter" / "10000 éter" → éter
- * - "500 xp" → XP
  * - "Nitro 1 mês" / qualquer texto → prêmio manual (label)
  */
 function parsePrize(raw) {
     const t = String(raw || '').trim();
     if (!t) return { type: 'text', amount: 0, label: '—' };
 
-    const mNumUnit = t.match(/^(\d+(?:[.,]\d+)?)\s*(eter|éter|xp)$/i);
+    const mNumUnit = t.match(/^(\d+(?:[.,]\d+)?)\s*(eter|éter)$/i);
     if (mNumUnit) {
         const amount = Math.floor(Number(String(mNumUnit[1]).replace(',', '.')) || 0);
         const unit = String(mNumUnit[2]).toLowerCase();
-        if (unit === 'xp') {
-            return { type: 'xp', amount, label: amount.toLocaleString('pt-BR') + ' XP' };
-        }
         return { type: 'eter', amount, label: amount.toLocaleString('pt-BR') + ' Éter' };
     }
 
@@ -69,12 +64,7 @@ function parsePrize(raw) {
 
 function parseReqFlags(text) {
     const t = String(text || '');
-    const out = { minLevel: 0, roles: [], accountAgeDays: 0 };
-    if (/(?:nivel|nível|level|xp)[:\s]+max\b/i.test(t)) out.minLevel = 500;
-    else {
-        const ml = t.match(/(?:nivel|nível|level|xp)[:\s]+(\d+)/i);
-        if (ml) out.minLevel = Number(ml[1]) || 0;
-    }
+    const out = { roles: [], accountAgeDays: 0 };
     const age = t.match(/(?:conta|account)[:\s]+(\d+)/i);
     if (age) out.accountAgeDays = Number(age[1]) || 0;
     const roleMatches = [...t.matchAll(/<@&(\d{16,20})>/g)];
@@ -143,10 +133,6 @@ function cleanupOld() {
 
 function payPrize(userId, prize) {
     if (!prize || !prize.amount) return false;
-    if (prize.type === 'xp') {
-        xp.addXp(userId, prize.amount);
-        return true;
-    }
     if (prize.type === 'eter') {
         eter.add(userId, prize.amount, { reason: 'drop prize' });
         return true;
@@ -202,7 +188,6 @@ function getRequirements(guildIdOrDrop, maybeDrop) {
         minMessagesDay: Number(over.minMessagesDay ?? base.minMessagesDay ?? 0) || 0,
         minMessagesWeek: Number(over.minMessagesWeek ?? base.minMessagesWeek ?? 0) || 0,
         minMessagesMonth: Number(over.minMessagesMonth ?? base.minMessagesMonth ?? 0) || 0,
-        minLevel: Number(over.minLevel ?? base.minLevel ?? 0) || 0,
         minInvites: Number(over.minInvites ?? base.minInvites ?? 0) || 0,
         minFlocos: Number(over.minFlocos ?? base.minFlocos ?? 0) || 0,
         minCristais: Number(over.minCristais ?? base.minCristais ?? 0) || 0,
@@ -231,9 +216,6 @@ function checkRequirements(member, drop) {
     if (bypassIds.length && bypassIds.some((rid) => member.roles.cache.has(rid))) {
         return { ok: true, fails: [], bypass: true };
     }
-
-    const level = xp.get(member.id).level || 0;
-    if (level < (req.minLevel || 0)) fails.push(`nível XP: ${level}/${req.minLevel}`);
 
     const stats = msgStats.getUser(guildId, member.id);
     if (stats.today < (req.minMessagesDay || 0)) fails.push(`mensagens hoje: ${stats.today}/${req.minMessagesDay}`);
@@ -306,13 +288,6 @@ function calcExtraEntries(member, drop) {
                 const n = Number(rule.entries || 1);
                 total += n;
                 details.push(`cargo +${n}`);
-            } else if (rule.type === 'level') {
-                const level = xp.get(member.id).level || 0;
-                if (level >= Number(rule.value || 0)) {
-                    const n = Number(rule.entries || 1);
-                    total += n;
-                    details.push(`nível +${n}`);
-                }
             }
         }
     }
