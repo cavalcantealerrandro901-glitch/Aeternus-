@@ -34,15 +34,6 @@ function fmt(n) {
     return Number(n || 0).toLocaleString('pt-BR');
 }
 
-function effectsLine(it) {
-    if (!it?.effects || typeof it.effects !== 'object') return '';
-    const fx = Object.entries(it.effects)
-        .filter(([, v]) => typeof v === 'number' && Number.isFinite(v))
-        .map(([k, v]) => '+' + v + ' ' + k)
-        .join(' · ');
-    return fx ? '\n' + fx : '';
-}
-
 function listWithIndex(userId, category) {
     const full = player.getInventory(userId, 'todos');
     const mapped = full.map((it, i) => ({ ...it, globalIndex: i + 1 }));
@@ -71,12 +62,12 @@ function buildEmbed(user, category, page, selectedIndex) {
     const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
     const p = Math.min(Math.max(0, Number(page) || 0), totalPages - 1);
     const slice = list.slice(p * PER_PAGE, p * PER_PAGE + PER_PAGE);
-    const space = player.getInventorySpace(user.id);
+    const used = player.getInventoryUsed(user.id);
+    const capacity = player.getInventoryCapacity(user.id);
 
     emb.setTitle('🎒 ' + profile.name + ' · Inventário');
     emb.setDescription(
-        '**📦 Mochila · ' + space.used + '/' + space.capacity + ' espaços**\n' +
-        'Nível **' + space.level + '** · +5 espaços a cada 20 níveis\n\n' +
+        '**📦 Mochila · ' + used + '/' + capacity + ' espaços**\n\n' +
         '**⚔️ Equipamentos**'
     );
 
@@ -103,7 +94,7 @@ function buildEmbed(user, category, page, selectedIndex) {
             name: '#' + String(it.globalIndex).padStart(2, '0') + ' · ' + (selected ? '🔹 ' : '▫️ ') + (it.emoji || '🎁') + ' ' + it.name,
             value: '╭──────────────────╮\n' +
                 '│ **×' + (it.quantity || 1) + '** · _' + rarityTag(it) + '_\n' +
-                '│ 💰 ✨ ' + fmt(unit) + ' cada' + effectsLine(it) + '\n' +
+                '│ 💰 ✨ ' + fmt(unit) + ' cada\n' +
                 '╰──────────────────╯',
             inline: true
         });
@@ -112,15 +103,10 @@ function buildEmbed(user, category, page, selectedIndex) {
     if (selectedIndex) {
         const selected = list.find((it) => Number(it.globalIndex) === Number(selectedIndex));
         if (selected) {
-            const ability = selected.uniqueAbility;
-            const abilityLine = ability?.name
-                ? '\n\n✨ **Habilidade única · ' + ability.name + '**\n' + String(ability.description || '')
-                : '';
             emb.addFields({
                 name: '🔎 Item selecionado',
                 value: (selected.emoji || '🎁') + ' **' + selected.name + '** · ×' + (selected.quantity || 1) +
-                    '\nVenda total: **✨ ' + fmt(player.getSellValue(selected) * (selected.quantity || 1)) + ' Éter**' +
-                    abilityLine,
+                    '\nVenda total: **✨ ' + fmt(player.getSellValue(selected) * (selected.quantity || 1)) + ' Éter**',
                 inline: false
             });
         }
