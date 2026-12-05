@@ -9,8 +9,8 @@ O Aeternus é um bot de Discord com RPG, economia, guildas, jogos e moderação.
 
 ## Em cinco minutos
 
-1. **Personagem** — `O.j criar` (nome, classe; foto opcional no PV do bot).
-2. **Perfil** — `O.j perfil` para ver nível, XP, éter e guilda.
+1. **Perfil** — `O.j criar` (nome e foto opcional no PV do bot).
+2. **Perfil** — `O.j perfil` para ver sua biografia, personalizações, éter e guilda.
 3. **Daily** — `O.daily` uma vez por dia.
 4. **Ajuda** — `O.ajuda` lista categorias; `O.ajuda nome` explica um comando.
 
@@ -18,7 +18,7 @@ O Aeternus é um bot de Discord com RPG, economia, guildas, jogos e moderação.
 
 | Área | Para que serve |
 | --- | --- |
-| RPG | Classes, habilidades, arena e masmorra |
+| Jogador | Perfil, inventário e guildas |
 | Economia | Éter, cristais, banco, daily, loja |
 | Guildas | Clã, baú, cargo-tag, ranking |
 | Jogos | Minas, blackjack e outros com aposta |
