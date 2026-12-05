@@ -189,6 +189,7 @@ function purgeRemovedRpgData() {
     const removedIds = new Set([
         'espada_do_ceu', 'armadura_do_veu', 'colar_da_ressurreicao',
         'bengala_investigador', 'capa_detetive_arcano', 'caderno_deducoes',
+        'olho_infinito_absoluto', 'escudo_deducao_cosmica_suprema', 'reliquia_verdade_absoluta',
         'foice_grande', 'manto_negro_armadura', 'dado_da_morte',
         'cetro_da_genese', 'manto_cosmico', 'orbe_do_arquiteto',
         'livro_forca', 'livro_defesa', 'livro_agilidade', 'livro_vida'
