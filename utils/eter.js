@@ -1,6 +1,5 @@
 /**
  * Única moeda do Aeternus: Éter ✨
- * (XP continua separado em utils/xp.js)
  */
 const store = require('./store');
 const tx = require('./transactions');
