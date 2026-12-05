@@ -66,7 +66,6 @@ function applyGrant(targetId, grant) {
                 emoji: grant.def.emoji,
                 category: grant.def.category,
                 rarity: grant.def.rarity,
-                effects: grant.def.effects || {},
             };
             player.addItem(targetId, payload);
         }
