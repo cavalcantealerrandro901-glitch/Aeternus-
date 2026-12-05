@@ -8,7 +8,6 @@ const cookieParser = require('cookie-parser');
 const PANEL_BOOT_ID = crypto.randomBytes(12).toString('hex');
 const { getSettings, setSettings, getPrefix } = require('../utils/settings');
 const player = require('../utils/player');
-const xp = require('../utils/xp');
 const { registerAvatarRoutes } = require('../utils/avatarApi');
 const { registerEditorRoutes } = require('./editorRoutes');
 const { setupAuth, requireAuth, requireGuildManager, fetchGuildsForSession } = require('./auth');
