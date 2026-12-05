@@ -164,6 +164,20 @@ async function rebuildRolesOnStartup(client) {
         }
         if (!oldRoleIds.size) continue;
 
+        // Discord limita cada servidor a 250 cargos. Se não houver espaço
+        // para recriar o conjunto inteiro, mantém os cargos antigos intactos.
+        await guild.roles.fetch().catch(() => null);
+        const currentRoleCount = guild.roles.cache.size;
+        const availableSlots = Math.max(0, 250 - currentRoleCount);
+        if (colorsByOldId.size > availableSlots) {
+            console.warn(
+                '[colorirNick] Limite de 250 cargos atingido no servidor ' + guildId +
+                '; necessários=' + colorsByOldId.size + ', disponíveis=' + availableSlots +
+                '. Cargos existentes foram preservados.'
+            );
+            continue;
+        }
+
         const replacements = new Map();
         let failed = false;
         for (const [oldId, color] of colorsByOldId) {
