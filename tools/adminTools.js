@@ -12,7 +12,7 @@ module.exports = function register({ registerTool }) {
           '• Economia: saldo, daily, transferir, rank_economia\n' +
           '• RPG: criar_classe, ficha_rpg, rpg_treino, listar_classes\n' +
           '• Sistema: listar_comandos, mapear_comando\n\n' +
-          'Ex.: `criar canal anuncios` · `link de convite` · `saldo` · `criar classe ninja`'
+          'Ex.: `criar canal anuncios` · `link de convite` · `saldo`'
       };
     }
   });
