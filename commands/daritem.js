@@ -25,6 +25,7 @@ function resolveGrant(rawKey, qty) {
     const key = String(rawKey || '')
         .trim()
         .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/\s+/g, '_');
     const amount = Math.max(1, Math.min(100, Math.floor(Number(qty) || 1)));
 
