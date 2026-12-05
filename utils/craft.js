@@ -138,7 +138,7 @@ function canCraft(userId, recipeId) {
         const found = findInventoryItem(
             userId,
             (it) =>
-                String(it.rarity || '') === recipe.needItemRarity &&
+                String(it.rarity || '') === recipe.needItemRarity
         );
         if (found.index < 0) {
             return {
@@ -168,7 +168,7 @@ function doCraft(userId, recipeId) {
         const found = findInventoryItem(
             userId,
             (it) =>
-                String(it.rarity || '') === recipe.needItemRarity &&
+                String(it.rarity || '') === recipe.needItemRarity
         );
         if (found.index >= 0) removeInventoryAt(userId, found.index);
     }
