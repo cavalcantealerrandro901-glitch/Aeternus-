@@ -6,7 +6,6 @@ const {
     SlashCommandBuilder
 } = require('discord.js');
 const player = require('../utils/player');
-const xp = require('../utils/xp');
 const items = require('../utils/items');
 const craft = require('../utils/craft');
 
@@ -33,17 +32,15 @@ function listEmbed(user) {
         return emb;
     }
 
-    const st = xp.get(user.id);
-    const recipes = items.listRecipesFor(st.level, profile.classId);
+    const recipes = items.listRecipesFor();
 
     emb.setDescription(
         [
-            `👤 **${profile.name}** · ${player.getClass(profile.classId).emoji} ${player.getClass(profile.classId).name}`,
-            `⭐ Nível **${st.level}**`,
+            `👤 **${profile.name}**`,
             '',
             recipes.length
                 ? '_Receitas disponíveis para você:_'
-                : '_Nenhuma receita liberada ainda. Suba de nível!_'
+                : '_Nenhuma receita disponível no momento._'
         ].join('\n')
     );
 
