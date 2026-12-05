@@ -183,19 +183,6 @@ function unequipSlot(userId, slot) {
 
 function useItem(userId, index1) { return { ok: false, error: 'Use o comando O.usar para consumíveis.' }; }
 
-function getEquipmentBonuses(userId) {
-    const eq = getEquipped(userId);
-    const bonuses = {};
-    for (const slot of Object.keys(eq)) {
-        const it = eq[slot];
-        if (!it || !it.effects) continue;
-        for (const [k, v] of Object.entries(it.effects)) {
-            bonuses[k] = (bonuses[k] || 0) + Number(v || 0);
-        }
-    }
-    return bonuses;
-}
-
 function listMissing(userIds) { return userIds.filter((id) => !has(id)); }
 function count() { return Object.keys(all()).filter((id) => has(id)).length; }
 function purgeRemovedRpgData() {
@@ -259,7 +246,7 @@ function remove(userId) {
 
 module.exports = {
     remove, ITEM_CATEGORIES, all, save, has, get, create, update, addItem, sellItem, getSellValue, getInventoryCapacity, getInventoryUsed, getInventorySpace, removeItemAt,
-    getInventory, itemCategory, maxManaFromLevel, listMissing, count, getEquipped, equipItem, unequipSlot, useItem, getEquipmentBonuses, equipSlotFor,
+    getInventory, itemCategory, maxManaFromLevel, listMissing, count, getEquipped, equipItem, unequipSlot, useItem, equipSlotFor,
     ensureEquipped, normalizeInventory, getBattleAvatar, setBattleAvatar, getBattlePhoto, isStackable,
     purgeRemovedRpgData
 };
