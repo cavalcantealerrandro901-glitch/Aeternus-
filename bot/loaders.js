@@ -44,7 +44,6 @@ const SLASH_NAME_MAP = {
     lockdown: 'bloqueio',
     cargo: 'cargo-membro',
     role: 'alternar-cargo',
-    xp: 'nivel',
     blackjack: 'blackjack',
     minas: 'minas',
     quiz: 'quiz',
@@ -57,7 +56,7 @@ const PREFIX_ONLY = new Set([
     'abraco', 'beijo', 'tapa', 'carinho', 'cutucar', 'morder', 'bonk', 'highfive',
     'chorar', 'dancar', 'cafune', 'acenar', 'corar', 'sorrir', 'rir', 'maos',
     'lambida', 'yeet', 'matar', 'piscadela',
-    'avatar', 'serverinfo', 'userinfo', 'reload', 'topxp', 'toptapa'
+    'avatar', 'serverinfo', 'userinfo', 'reload', 'toptapa'
 ]);
 
 const COMMANDS_DIR = path.join(__dirname, '..', 'commands');
