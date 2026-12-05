@@ -52,9 +52,6 @@ function buildComponents(user, st, result = null, already = false) {
     `**💰 Saldo atual:** ${fmt(balance)} éter`
   ];
 
-  if (result?.levelMultiplier && result.levelMultiplier !== 1) {
-    lines.push('', `**⭐ Bônus de nível:** ×${Number(result.levelMultiplier).toFixed(2)}`);
-  }
   if (result?.partner) {
     lines.push('', '**🤝 Bônus de parceria:** ×2 aplicado nesta recompensa!');
   } else if (!result && st?.partner && !already) {
