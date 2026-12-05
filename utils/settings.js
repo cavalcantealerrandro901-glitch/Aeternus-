@@ -26,10 +26,8 @@ const DEFAULT = {
         maxOpen: 3
     },
     economy: { dailyMin: 5000, dailyMax: 50000, robEnabled: true, workEnabled: true },
-    xp: { enabled: true, min: 30, max: 77, cooldownSec: 45 },
     suggestions: { enabled: false, channelId: null, upvoteEmoji: '👍', downvoteEmoji: '👎' },
     reports: { enabled: false, channelId: null, anon: true },
-    levels: { announceChannelId: null, enabled: true },
     hierarchy: { enabled: false, roleIds: {} },
     starboard: { enabled: false, channelId: null, minStars: 3, emoji: '⭐' },
     autorole: { enabled: false, roleId: null, delaySec: 0 },
@@ -72,7 +70,6 @@ const DEFAULT = {
             requiredRoleIds: [],
             blockedRoleIds: [],
             bypassRoleIds: [],
-            minLevel: 0,
             minInvites: 0,
             minFlocos: 0,
             minCristais: 0
@@ -121,8 +118,8 @@ function deepMerge(a, b) {
 }
 
 const MERGE_KEYS = [
-    'logs', 'welcome', 'leave', 'automod', 'tickets', 'economy', 'xp',
-    'suggestions', 'reports', 'levels', 'starboard', 'autorole', 'verification',
+    'logs', 'welcome', 'leave', 'automod', 'tickets', 'economy',
+    'suggestions', 'reports', 'starboard', 'autorole', 'verification',
     'antinuke', 'shop', 'birthday', 'counting', 'sticky', 'autoPublish',
     'memberCounter', 'autoReact', 'autoThread', 'dmWelcome', 'mentionGuard', 'voiceHub', 'hierarchy', 'drops', 'partnership'
 ];
