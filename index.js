@@ -37,6 +37,18 @@ async function main() {
         console.warn('🏦 Migração banco→carteira aguardando MongoDB; será tentada no próximo boot.');
     }
 
+    // Remove somente dados obsoletos dos sistemas de classes/atributos,
+    // preservando carteira, banco, inventário comum e demais dados do perfil.
+    try {
+        const player = require('./utils/player');
+        const cleanup = player.purgeRemovedRpgData?.();
+        if (cleanup && (cleanup.cleanedProfiles || cleanup.removedItems)) {
+            console.log('🧹 Limpeza de sistemas removidos · perfis=' + cleanup.cleanedProfiles + ' · itens=' + cleanup.removedItems);
+        }
+    } catch (error) {
+        console.warn('[migração de dados antigos]', error.message);
+    }
+
     const token = getToken();
     if (!token) {
         console.error(
