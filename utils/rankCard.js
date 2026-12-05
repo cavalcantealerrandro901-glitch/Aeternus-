@@ -56,7 +56,6 @@ function rowMarkup(r, i, y, opts, maxValue) {
   const avatar = r.avatarData || '';
   const value = esc(fmt(r.value));
   const rank = Math.max(1, Number(r.rank) || i + 1);
-  const level = Math.max(0, Number(r.level) || 0);
   const circleY = y + (i === 4 ? 63 : 76);
   const circleR = i === 4 ? 31 : 34;
   const avatarR = i === 4 ? 40 : 45;
@@ -68,8 +67,8 @@ function rowMarkup(r, i, y, opts, maxValue) {
     ${avatar ? `<clipPath id="avatarClip${i}"><circle cx="190" cy="${circleY}" r="${avatarR-4}"/></clipPath><image href="${avatar}" x="${190-(avatarR-4)}" y="${circleY-(avatarR-4)}" width="${(avatarR-4)*2}" height="${(avatarR-4)*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip${i})"/>` : `<path d="M190 ${circleY-18} l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 Z" fill="none" stroke="#e7a3ff" stroke-opacity=".9"/>`}
     <text x="262" y="${y+65}" font-family="DejaVu Sans, Noto Sans Symbols 2, Symbola, Noto Color Emoji, Arial, sans-serif" font-size="30" font-weight="800" fill="#f8f3ff">${name}</text>
     <text x="262" y="${y+103}" font-family="DejaVu Sans, Noto Sans Symbols 2, Symbola, Noto Color Emoji, Arial, sans-serif" font-size="19" letter-spacing=".6" fill="#dca9ef">ID · ${id}</text>
-    <text x="1355" y="${y+64}" text-anchor="end" font-family="DejaVu Sans, Noto Sans Symbols 2, Symbola, Noto Color Emoji, Arial, sans-serif" font-size="37" font-weight="900" fill="${color}">${value} ${economy ? 'ÉTER' : 'XP'}</text>
-    <text x="1355" y="${y+104}" text-anchor="end" font-family="DejaVu Sans, Noto Sans Symbols 2, Symbola, Noto Color Emoji, Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="1" fill="#e9b8ff">${economy ? 'VALOR TOTAL' : 'NÍVEL ' + fmt(level)}</text>
+    <text x="1355" y="${y+64}" text-anchor="end" font-family="DejaVu Sans, Noto Sans Symbols 2, Symbola, Noto Color Emoji, Arial, sans-serif" font-size="37" font-weight="900" fill="${color}">${value} ÉTER</text>
+    <text x="1355" y="${y+104}" text-anchor="end" font-family="DejaVu Sans, Noto Sans Symbols 2, Symbola, Noto Color Emoji, Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="1" fill="#e9b8ff">VALOR TOTAL</text>
     <path d="M262 ${barY} H1350" stroke="#10063b" stroke-width="6" stroke-linecap="round"/>
     <path d="M262 ${barY} H${262 + fill}" stroke="${color}" stroke-width="6" stroke-linecap="round"/>
   </g>`;
@@ -78,7 +77,7 @@ function rowMarkup(r, i, y, opts, maxValue) {
 function buildSvg(opts, rows, template) {
   const economy = opts.economy !== false;
   const title = esc(String(opts.title || 'AETERNUS · RANK GERAL').toUpperCase().slice(0, 48));
-  const subtitle = esc(String(opts.subtitle || (economy ? 'RANKING DE ÉTER' : 'RANKING DE XP')).toUpperCase().slice(0, 32));
+  const subtitle = esc(String(opts.subtitle || 'RANKING DE ÉTER').toUpperCase().slice(0, 32));
   const page = Math.max(1, Number(opts.page) || 1);
   const totalPages = Math.max(1, Number(opts.totalPages) || 1);
   const ys = [262, 431, 600, 769, 938];
