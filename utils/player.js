@@ -198,6 +198,56 @@ function getEquipmentBonuses(userId) {
 
 function listMissing(userIds) { return userIds.filter((id) => !has(id)); }
 function count() { return Object.keys(all()).filter((id) => has(id)).length; }
+function purgeRemovedRpgData() {
+    const data = all();
+    const removedIds = new Set([
+        'espada_do_ceu', 'armadura_do_veu', 'colar_da_ressurreicao',
+        'bengala_investigador', 'capa_detetive_arcano', 'caderno_deducoes',
+        'foice_grande', 'manto_negro_armadura', 'dado_da_morte',
+        'cetro_da_genese', 'manto_cosmico', 'orbe_do_arquiteto',
+        'livro_forca', 'livro_defesa', 'livro_agilidade', 'livro_vida'
+    ]);
+    let removedItems = 0;
+    let cleanedProfiles = 0;
+    for (const profile of Object.values(data)) {
+        if (!profile || typeof profile !== 'object') continue;
+        let changed = false;
+        const obsolete = (item) => Boolean(item && (
+            removedIds.has(String(item.id || '')) ||
+            item.classId ||
+            item.uniqueAbility ||
+            item.bookAttr
+        ));
+        if (Array.isArray(profile.inventory)) {
+            const before = profile.inventory.length;
+            profile.inventory = profile.inventory.filter(item => !obsolete(item));
+            removedItems += before - profile.inventory.length;
+            if (before !== profile.inventory.length) changed = true;
+        }
+        if (profile.equipped && typeof profile.equipped === 'object') {
+            for (const slot of Object.keys(profile.equipped)) {
+                if (obsolete(profile.equipped[slot])) {
+                    profile.equipped[slot] = null;
+                    removedItems++;
+                    changed = true;
+                }
+            }
+        }
+        for (const key of ['classId', 'class', 'classProgress', 'abilities', 'activeAbilities', 'passiveAbilities', 'passives', 'attrs', 'attrPoints']) {
+            if (Object.prototype.hasOwnProperty.call(profile, key)) {
+                delete profile[key];
+                changed = true;
+            }
+        }
+        if (changed) {
+            profile.updatedAt = Date.now();
+            cleanedProfiles++;
+        }
+    }
+    if (cleanedProfiles) save(data);
+    return { cleanedProfiles, removedItems };
+}
+
 function remove(userId) {
     const data = all();
     if (!data[userId]) return { ok: false, error: 'Perfil não encontrado.' };
@@ -210,5 +260,6 @@ function remove(userId) {
 module.exports = {
     remove, ITEM_CATEGORIES, all, save, has, get, create, update, addItem, sellItem, getSellValue, getInventoryCapacity, getInventoryUsed, getInventorySpace, removeItemAt,
     getInventory, itemCategory, maxManaFromLevel, listMissing, count, getEquipped, equipItem, unequipSlot, useItem, getEquipmentBonuses, equipSlotFor,
-    ensureEquipped, normalizeInventory, getBattleAvatar, setBattleAvatar, getBattlePhoto, isStackable
+    ensureEquipped, normalizeInventory, getBattleAvatar, setBattleAvatar, getBattlePhoto, isStackable,
+    purgeRemovedRpgData
 };
