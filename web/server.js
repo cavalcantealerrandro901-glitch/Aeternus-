@@ -389,64 +389,6 @@ function startWeb(client) {
         };
     }
 
-    const dungeon = require('../utils/dungeon');
-
-    app.get('/wiki', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'wiki.html')));
-    // Sistema de masmorra temporariamente desativado: bloqueia leitura e ações da API.
-    app.use('/api/dungeon', (req, res) => res.status(503).json({ error: 'O sistema de masmorra está temporariamente desativado.' }));
-
-    app.get('/api/dungeon/:id', requireAuth, rateLimit(), (req, res) => {
-        const match = dungeon.getDungeonMatch(req.params.id);
-        if (!match) return res.status(404).json({ error: 'Masmorra não encontrada' });
-        const userId = String(req.auth.user.id);
-        const isParticipant = [...(match.players || []), ...(match.team || [])].some((p) => String(p.id || p) === userId);
-        if (!isParticipant && String(match.userId || '') !== userId) return res.status(403).json({ error: 'Você não participa desta masmorra.' });
-        return res.json(dungeon.publicDungeon(match, userId));
-    });
-
-    app.post('/api/dungeon/:id/move', requireAuth, rateLimit(30), (req, res) => {
-        const body = req.body || {};
-        const result = dungeon.applyDungeonMove(req.params.id, req.auth.user.id, body);
-        if (!result.ok) return res.status(400).json(result);
-        return res.json(result);
-    });
-
-    app.post('/api/dungeon/start', requireAuth, rateLimit(10), (req, res) => {
-        const body = req.body || {};
-        const result = dungeon.startFloor(req.auth.user.id, body.floor);
-        if (!result.ok) return res.status(400).json(result);
-        return res.json({
-            ok: true,
-            id: result.match.id,
-            state: dungeon.publicDungeon(result.match, req.auth.user.id)
-        });
-    });
-
-    app.post('/api/dungeon/:id/chat', requireAuth, rateLimit(20), (req, res) => {
-        const body = req.body || {};
-        const result = dungeon.postDungeonChat(req.params.id, req.auth.user.id, body.text);
-        if (!result.ok) return res.status(400).json(result);
-        return res.json(result);
-    });
-
-    app.post('/api/dungeon/:id/leave', requireAuth, rateLimit(10), (req, res) => {
-        const body = req.body || {};
-        const result = dungeon.leaveDungeon(req.params.id, req.auth.user.id);
-        if (!result.ok) return res.status(400).json(result);
-        return res.json(result);
-    });
-
-    app.post('/api/dungeon/:id/advance', requireAuth, rateLimit(10), (req, res) => {
-        const body = req.body || {};
-        const result = dungeon.advanceFloor(req.params.id, req.auth.user.id);
-        if (!result.ok) return res.status(400).json(result);
-        return res.json({
-            ok: true,
-            id: result.match.id,
-            match: dungeon.publicDungeon(result.match, req.auth.user.id)
-        });
-    });
-
     app.get('/avatar', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'avatar.html')));
 
     app.get('/api/avatar/:userId', requireAuth, (req, res) => {
