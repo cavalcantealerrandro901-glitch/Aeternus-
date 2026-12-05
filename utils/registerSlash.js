@@ -12,8 +12,7 @@ const CATEGORY = {
     say: 'servidor', contagem: 'servidor', embed: 'servidor', painel: 'servidor',
     verificar: 'servidor', msg: 'servidor', invites: 'servidor', cargo: 'servidor', role: 'servidor',
     ranking: 'servidor', afk: 'utilidades', help: 'utilidades', ping: 'utilidades',
-    calc: 'utilidades', j: 'utilidades', quiz: 'diversao', pvp: 'rpg', rank: 'rpg',
-    arena: 'rpg',
+    calc: 'utilidades', j: 'utilidades', quiz: 'diversao', rank: 'rpg',
     play: 'musica', pause: 'musica', resume: 'musica', skip: 'musica', stop: 'musica',
     queue: 'musica', volume: 'musica', nowplaying: 'musica', loop: 'musica'
 };
@@ -29,8 +28,8 @@ const LABELS = {
     say: 'mensagem', contagem: 'contador', embed: 'embed', painel: 'painel',
     verificar: 'verificar', msg: 'mensagens', invites: 'convites', cargo: 'cargo',
     role: 'alternarcargo', ranking: 'ranking', afk: 'ausente', help: 'ajuda',
-    ping: 'latencia', calc: 'calculadora', j: 'jogador', quiz: 'quiz', pvp: 'pvp',
-    rank: 'rank', arena: 'arena', play: 'tocar', pause: 'pausar', resume: 'continuar', skip: 'pular',
+    ping: 'latencia', calc: 'calculadora', j: 'jogador', quiz: 'quiz',
+    rank: 'rank', play: 'tocar', pause: 'pausar', resume: 'continuar', skip: 'pular',
     stop: 'parar', queue: 'fila', volume: 'volume', nowplaying: 'tocando', loop: 'repetir'
 };
 
@@ -57,7 +56,7 @@ const GROUP_DESCRIPTIONS = {
     servidor: 'Configurações e ferramentas do servidor',
     utilidades: 'Comandos úteis do Aeternus',
     diversao: 'Jogos e diversão',
-    rpg: 'Arena e combate',
+    rpg: 'Perfil e guildas',
     musica: 'Reprodução e controle de música',
     geral: 'Outros comandos'
 };
