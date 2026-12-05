@@ -201,6 +201,7 @@ function purgeRemovedRpgData() {
         let changed = false;
         const obsolete = (item) => Boolean(item && (
             removedIds.has(String(item.id || '')) ||
+            itemsCatalog.isRemovedLegacyItem?.(item.id) ||
             item.classId ||
             item.uniqueAbility ||
             item.bookAttr
