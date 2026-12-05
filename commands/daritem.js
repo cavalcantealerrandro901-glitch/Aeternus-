@@ -6,7 +6,6 @@ const {
 } = require('discord.js');
 const player = require('../utils/player');
 const items = require('../utils/items');
-const xp = require('../utils/xp');
 
 /** @type {Map<string, object>} */
 const pending = new Map();
@@ -28,19 +27,6 @@ function resolveGrant(rawKey, qty) {
         .toLowerCase()
         .replace(/\s+/g, '_');
     const amount = Math.max(1, Math.min(100, Math.floor(Number(qty) || 1)));
-
-    if (
-        ['pontos', 'ponto', 'atributos', 'attr', 'attrpoints', 'pontos_atributo', 'pontos_atributos'].includes(
-            key
-        )
-    ) {
-        return {
-            type: 'attr_points',
-            amount,
-            label: `✨ ${amount} ponto(s) de atributo`,
-            emoji: '✨'
-        };
-    }
 
     const def = items.getItemDef(key);
     if (def) {
@@ -69,11 +55,6 @@ function applyGrant(targetId, grant) {
         return { ok: false, error: 'O usuário ainda não tem perfil de jogador (`O.j criar`).' };
     }
 
-    if (grant.type === 'attr_points') {
-        xp.addAttrPoints(targetId, grant.amount);
-        return { ok: true, detail: `+${grant.amount} ponto(s) de atributo` };
-    }
-
     if (grant.type === 'item') {
         for (let i = 0; i < grant.amount; i++) {
             const inst = items.instantiateItem
@@ -86,8 +67,6 @@ function applyGrant(targetId, grant) {
                 category: grant.def.category,
                 rarity: grant.def.rarity,
                 effects: grant.def.effects || {},
-                classChange: grant.def.classChange || null,
-                bookAttr: grant.def.bookAttr || null
             };
             player.addItem(targetId, payload);
         }
@@ -110,7 +89,7 @@ function applyGrant(targetId, grant) {
 module.exports = {
     name: 'daritem',
     aliases: ['giveitem', 'dar-item', 'give'],
-    description: 'Dono: dar item / livros / pontos de atributo (prefixo)',
+    description: 'Dono: entregar itens do catálogo (prefixo)',
 
     async execute(message, args) {
         if (!isOwner(message.author, message.client)) {
@@ -126,12 +105,9 @@ module.exports = {
         if (!target || target.bot) {
             return message.reply(
                 [
-                    'Uso: `O.daritem @usuário <item|pontos|livro_...> [quantidade]`',
+                    'Uso: `O.daritem @usuário <item> [quantidade]`',
                     '',
                     'Exemplos:',
-                    '• `O.daritem @user livro_agilidade 2`',
-                    '• `O.daritem @user livro_classe_mago`',
-                    '• `O.daritem @user pontos 5`',
                     '• `O.daritem @user cajado_arcano`',
                     '• `O.daritem @user Espada Lendária Custom`'
                 ].join('\n')
@@ -171,7 +147,7 @@ module.exports = {
                     `**Destinatário:** ${target} (\`${target.id}\`)`,
                     `**Item:** ${grant.label}`,
                     '',
-                    'Clique em **Confirmar** para aplicar no inventário / atributos.',
+                    'Clique em **Confirmar** para aplicar no inventário.',
                     '_Expira em 5 minutos._'
                 ].join('\n')
             )
@@ -250,7 +226,7 @@ module.exports = {
                         `**Para:** <@${entry.targetId}>`,
                         `**Recebeu:** ${result.detail}`,
                         '',
-                        'Integrado ao inventário / atributos do jogador.'
+                        'Integrado ao inventário do jogador.'
                     ].join('\n')
                 )
                 .setTimestamp();
