@@ -268,7 +268,6 @@ function startWeb(client) {
             minMessagesDay: Math.max(0, Math.floor(Number(body.requirements?.minMessagesDay) || 0)),
             minMessagesWeek: Math.max(0, Math.floor(Number(body.requirements?.minMessagesWeek) || 0)),
             minMessagesMonth: Math.max(0, Math.floor(Number(body.requirements?.minMessagesMonth) || 0)),
-            minLevel: Math.max(0, Math.floor(Number(body.requirements?.minLevel) || 0)),
             accountAgeDays: Math.max(0, Math.floor(Number(body.requirements?.accountAgeDays) || 0)),
             minInvites: Math.max(0, Math.floor(Number(body.requirements?.minInvites) || 0)),
             minFlocos: Math.max(0, Math.floor(Number(body.requirements?.minFlocos) || 0)),
