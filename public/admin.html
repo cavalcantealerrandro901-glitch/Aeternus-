@@ -365,7 +365,9 @@
 
 
 
-  showPanel('visao');
+  var requestedPanel = new URLSearchParams(window.location.search).get('panel');
+  var allowedPanels = ['visao', 'geral', 'comandos-personalizados', 'boas-vindas', 'logs-servidor', 'criar-modelo-sorteios', 'economia', 'drops', 'atividade', 'loja', 'moderacao', 'seguranca', 'configuracoes'];
+  showPanel(allowedPanels.includes(requestedPanel) ? requestedPanel : 'visao');
 
   var startX = 0;
   var startY = 0;
