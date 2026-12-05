@@ -389,77 +389,9 @@ function startWeb(client) {
         };
     }
 
-    const arenaEngine = require('../utils/arenaEngine');
     const dungeon = require('../utils/dungeon');
 
     app.get('/wiki', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'wiki.html')));
-    app.get('/arena', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'arena.html')));
-    app.get('/dungeon', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'dungeon.html')));
-    app.get('/masmorra', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'dungeon.html')));
-    app.get('/editor', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'editor.html')));
-
-    app.get('/api/arena/:id', requireAuth, rateLimit(), (req, res) => {
-        const match = arenaEngine.getMatch(req.params.id);
-        if (!match) return res.status(404).json({ error: 'Arena não encontrada' });
-        const userId = String(req.auth.user.id);
-        const isParticipant = [...(match.teamA || []), ...(match.teamB || [])].some((p) => String(p?.id || p) === userId);
-        if (!isParticipant) return res.status(403).json({ error: 'Você não participa desta batalha.' });
-        return res.json(arenaEngine.publicState(match, userId));
-    });
-
-    app.post('/api/arena/:id/move', requireAuth, rateLimit(30), (req, res) => {
-        const body = req.body || {};
-        const result = arenaEngine.applyMove(req.params.id, req.auth.user.id, {
-            moveId: body.moveId,
-            targetId: body.targetId
-        });
-        if (!result.ok) return res.status(400).json(result);
-        return res.json(result);
-    });
-
-    app.post('/api/arena/create', requireAuth, rateLimit(10), (req, res) => {
-        const body = req.body || {};
-        const teamA = Array.isArray(body.teamA) ? body.teamA : [body.aId].filter(Boolean);
-        const teamB = Array.isArray(body.teamB) ? body.teamB : [body.bId].filter(Boolean);
-        const callerId = String(req.auth.user.id);
-        const isParticipant = [...teamA, ...teamB].some((id) => String(id) === callerId);
-        if (!isParticipant) return res.status(403).json({ error: 'Você precisa participar da batalha que está criando.' });
-        const result = arenaEngine.createMatch({
-            mode: body.mode,
-            teamA,
-            teamB,
-            bet: 0,
-            fun: true
-        });
-        if (!result.ok) return res.status(400).json(result);
-        return res.json({
-            ok: true,
-            id: result.match.id,
-            state: arenaEngine.publicState(result.match, callerId)
-        });
-    });
-
-    app.post('/api/arena/:id/chat', requireAuth, rateLimit(20), (req, res) => {
-        const body = req.body || {};
-        const result = arenaEngine.postChat(req.params.id, req.auth.user.id, body.text);
-        if (!result.ok) return res.status(400).json(result);
-        return res.json(result);
-    });
-
-    app.post('/api/arena/:id/skip', requireAuth, rateLimit(20), (req, res) => {
-        const body = req.body || {};
-        const result = arenaEngine.skipTurn(req.params.id, req.auth.user.id);
-        if (!result.ok) return res.status(400).json(result);
-        return res.json(result);
-    });
-
-    app.post('/api/arena/:id/forfeit', requireAuth, rateLimit(10), (req, res) => {
-        const body = req.body || {};
-        const result = arenaEngine.forfeit(req.params.id, req.auth.user.id);
-        if (!result.ok) return res.status(400).json(result);
-        return res.json(result);
-    });
-
     // Sistema de masmorra temporariamente desativado: bloqueia leitura e ações da API.
     app.use('/api/dungeon', (req, res) => res.status(503).json({ error: 'O sistema de masmorra está temporariamente desativado.' }));
 
