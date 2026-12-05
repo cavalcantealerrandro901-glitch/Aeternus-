@@ -43,7 +43,7 @@ function loadCustomItems() {
     try {
         const stored = store.load('custom_items.json', {}) || {};
         const entries = Object.entries(stored)
-            .filter(([, item]) => item && typeof item === 'object' && !REMOVED_CLASS_ITEM_IDS.has(String(item.id || '')) && !item.classId && !item.exclusive && !item.uniqueAbility && !item.bookAttr)
+            .filter(([key, item]) => item && typeof item === 'object' && !REMOVED_CLASS_ITEM_IDS.has(String(item.id || key)) && !item.classId && !item.exclusive && !item.uniqueAbility && !item.bookAttr)
             .map(([id, item]) => {
                 const normalized = { ...item };
                 delete normalized.effects;
