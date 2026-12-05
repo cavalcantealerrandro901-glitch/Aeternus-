@@ -1,6 +1,5 @@
 const store = require('./store');
 const eter = require('./eter');
-const xp = require('./xp');
 const { getSettings } = require('./settings');
 
 const TIME_ZONE = 'America/Sao_Paulo';
@@ -42,8 +41,6 @@ function status(userId, guildId) {
   const today = todayKey();
   const claimed = info.last === today;
   const eco = guildId ? getSettings(guildId).economy : { dailyMin: 5000, dailyMax: 50000 };
-  const level = xp.get(userId).level || 0;
-  const levelMultiplier = xp.dailyMultiplier(level);
   const partner = isPartnerGuild(guildId);
   return {
     ok: true, claimed, available: !claimed, last: info.last, streak: info.streak || 0,
@@ -51,7 +48,7 @@ function status(userId, guildId) {
       ? (info.streak || 0)
       : (keepsStreak(info.last, today) ? (info.streak || 0) + 1 : 1),
     dailyMin: eco.dailyMin ?? 5000, dailyMax: eco.dailyMax ?? 50000,
-    multiplier: levelMultiplier * (partner ? 2 : 1), levelMultiplier, partner, level,
+    multiplier: partner ? 2 : 1, partner,
     balance: eter.get(userId), timezone: TIME_ZONE,
     leftText: claimed ? 'Volte após meia-noite de Brasília.' : null
   };
@@ -67,15 +64,14 @@ function claim(userId, guildId) {
   const min = eco.dailyMin ?? 5000;
   const max = Math.max(eco.dailyMax ?? 50000, min);
   const base = min + Math.floor(Math.random() * (max - min + 1));
-  const levelMultiplier = xp.dailyMultiplier(xp.get(userId).level || 0);
   const partner = isPartnerGuild(guildId);
-  const total = Math.floor(base * levelMultiplier * (partner ? 2 : 1));
+  const total = Math.floor(base * (partner ? 2 : 1));
   eter.add(userId, total, { reason: 'daily' });
   all[userId] = { last: today, streak };
   store.save('daily.json', all);
   return {
-    ok: true, amount: total, base, multiplier: levelMultiplier * (partner ? 2 : 1),
-    levelMultiplier, partner, streak, balance: eter.get(userId)
+    ok: true, amount: total, base, multiplier: partner ? 2 : 1,
+    partner, streak, balance: eter.get(userId)
   };
 }
 module.exports = { todayKey, yesterdayKey, claim, status, getInfo, daysSince, keepsStreak };
