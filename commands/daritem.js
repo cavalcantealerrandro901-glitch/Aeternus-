@@ -28,6 +28,9 @@ function resolveGrant(rawKey, qty) {
         .replace(/\s+/g, '_');
     const amount = Math.max(1, Math.min(100, Math.floor(Number(qty) || 1)));
 
+    if (items.isRemovedLegacyItem?.(key)) {
+        return { type: 'blocked', label: 'Item removido junto com o sistema de classes' };
+    }
     const def = items.getItemDef(key);
     if (def) {
         return {
@@ -79,7 +82,6 @@ function applyGrant(targetId, grant) {
             emoji: '🎁',
             category: 'especial',
             rarity: 'raro',
-            effects: {}
         });
     }
     return { ok: true, detail: `🎁 ${grant.name} ×${grant.amount}` };
@@ -115,7 +117,7 @@ module.exports = {
 
         const rest = args.filter((a) => !/^<@!?\d+>$/.test(a) && a !== target.id);
         if (!rest.length) {
-            return message.reply('Informe o item, livro ou `pontos`.');
+            return message.reply('Informe o item que deseja entregar.');
         }
 
         let qty = 1;
@@ -127,6 +129,9 @@ module.exports = {
         }
         const rawKey = itemParts.join(' ');
         const grant = resolveGrant(rawKey, qty);
+        if (grant.type === 'blocked') {
+            return message.reply('❌ Esse equipamento fazia parte do sistema de classes removido e não pode mais ser entregue.');
+        }
 
         const token =
             Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
