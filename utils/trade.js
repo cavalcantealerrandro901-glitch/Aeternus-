@@ -1,10 +1,9 @@
 /**
  * Trocas entre jogadores (P2P).
- * Ofertas: éter, itens do inventário, intensidade (pontos de atributo).
+ * Ofertas: éter e itens do inventário.
  */
 const player = require('./player');
 const eter = require('./eter');
-const xp = require('./xp');
 const store = require('./store');
 
 const TTL_MS = 30 * 60 * 1000;
@@ -39,7 +38,7 @@ function uid() {
 }
 
 function emptySide() {
-    return { eter: 0, itemIndexes: [], intensity: 0, confirmed: false };
+    return { eter: 0, itemIndexes: [], confirmed: false };
 }
 
 function createTrade(aId, bId) {
@@ -123,7 +122,6 @@ function summarizeSide(userId, side) {
     });
     return {
         eter: side.eter || 0,
-        intensity: side.intensity || 0,
         items,
         itemsText: items.map((x) => `${x.emoji} #${x.index} ${x.name}`).join('\n') || '_nada_',
         confirmed: !!side.confirmed
@@ -141,14 +139,12 @@ function publicSession(s, asUserId) {
         expiresAt: s.expiresAt,
         a: {
             eter: s.a.eter,
-            intensity: s.a.intensity,
             itemIndexes: s.a.itemIndexes,
             confirmed: s.a.confirmed,
             summary: summarizeSide(s.aId, s.a)
         },
         b: {
             eter: s.b.eter,
-            intensity: s.b.intensity,
             itemIndexes: s.b.itemIndexes,
             confirmed: s.b.confirmed,
             summary: summarizeSide(s.bId, s.b)
@@ -164,7 +160,6 @@ function setOffer(tradeId, userId, patch) {
     if (!side) return { ok: false, error: 'Você não participa desta troca.' };
 
     const eterAmt = Math.max(0, Math.floor(Number(patch.eter ?? s[side].eter) || 0));
-    const intensity = Math.max(0, Math.floor(Number(patch.intensity ?? s[side].intensity) || 0));
     let indexes = Array.isArray(patch.itemIndexes)
         ? patch.itemIndexes.map((n) => Math.floor(Number(n))).filter((n) => n >= 1)
         : s[side].itemIndexes;
@@ -172,11 +167,6 @@ function setOffer(tradeId, userId, patch) {
     if (eter.get(userId) < eterAmt) {
         return { ok: false, error: `Éter insuficiente (tem ${eter.get(userId)}).` };
     }
-    const pts = Number(xp.get(userId).attrPoints || 0);
-    if (pts < intensity) {
-        return { ok: false, error: `Intensidade insuficiente (pontos: ${pts}).` };
-    }
-
     const inv = player.getInventory(userId) || [];
     const unique = [...new Set(indexes)].sort((a, b) => a - b);
     for (const idx of unique) {
@@ -186,7 +176,6 @@ function setOffer(tradeId, userId, patch) {
     }
 
     s[side].eter = eterAmt;
-    s[side].intensity = intensity;
     s[side].itemIndexes = unique;
     s.a.confirmed = false;
     s.b.confirmed = false;
@@ -244,13 +233,6 @@ function executeTrade(s) {
             saveDisk();
             return { ok: false, error: `Jogador ${uid} sem éter suficiente.` };
         }
-        const pts = Number(xp.get(uid).attrPoints || 0);
-        if (pts < side.intensity) {
-            s.a.confirmed = false;
-            s.b.confirmed = false;
-            saveDisk();
-            return { ok: false, error: `Jogador ${uid} sem intensidade suficiente.` };
-        }
         const snap = snapshotItems(uid, side.itemIndexes);
         if (!snap.ok) {
             s.a.confirmed = false;
@@ -284,15 +266,6 @@ function executeTrade(s) {
             eter.add(s.aId, s.b.eter, { reason: 'troca', from: s.bId });
         }
 
-        if (s.a.intensity > 0) {
-            const r = xp.transferAttrPoints(s.aId, s.bId, s.a.intensity);
-            if (!r.ok) throw new Error(r.error || 'Falha intensidade A→B');
-        }
-        if (s.b.intensity > 0) {
-            const r = xp.transferAttrPoints(s.bId, s.aId, s.b.intensity);
-            if (!r.ok) throw new Error(r.error || 'Falha intensidade B→A');
-        }
-
         for (const it of fromA) player.addItem(s.bId, it);
         for (const it of fromB) player.addItem(s.aId, it);
 
@@ -312,7 +285,6 @@ function bagFor(userId) {
     const inv = player.getInventory(userId) || [];
     return {
         eter: eter.get(userId),
-        intensity: Number(xp.get(userId).attrPoints || 0),
         inventory: inv.map((it, i) => ({
             index: i + 1,
             id: it.id || null,
