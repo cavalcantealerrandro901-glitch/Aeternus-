@@ -34,13 +34,6 @@ function equipEmbed(userId, n) {
             `${res.previous.emoji || '🎁'} **${res.previous.name}** voltou para o inventário.`
         );
     }
-    if (res.item.effects && Object.keys(res.item.effects).length) {
-        const fx = Object.entries(res.item.effects)
-            .filter(([, v]) => typeof v === 'number')
-            .map(([k, v]) => `+${v} ${k}`)
-            .join(' · ');
-        if (fx) lines.push(`Bônus: ${fx}`);
-    }
     emb.setTitle('⚔️ AETERNUS • ITEM EQUIPADO').setDescription(lines.join('\n'));
     emb.setFooter({ text: 'Aeternus • Equipamentos e inventário' }).setTimestamp();
     return emb;
