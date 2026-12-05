@@ -49,13 +49,11 @@ function captureFromLive(userId, extra = {}) {
     const flocos = require('./flocos');
     const cristais = require('./cristais');
     const bank = require('./bank');
-    const xp = require('./xp');
     const shop = require('./shop');
     const profile = require('./profile');
 
     const inv = shop.getInv(userId);
     const dec = shop.getEquippedDecoration(userId);
-    const x = xp.get(userId);
     const p = profile.get(userId);
 
     return saveSnapshot(userId, {
@@ -67,8 +65,6 @@ function captureFromLive(userId, extra = {}) {
         decorationId: dec?.id || null,
         decorationName: dec?.name || null,
         decorationImage: dec?.image || null,
-        level: x.level,
-        xp: x.xp,
         flocos: flocos.get(userId),
         cristais: cristais.get(userId),
         bank: bank.get(userId),
