@@ -9,14 +9,10 @@ const {
     AttachmentBuilder,
     SlashCommandBuilder
 } = require('discord.js');
-const xp = require('../utils/xp');
 const shop = require('../utils/shop');
 const profile = require('../utils/profile');
 const profileCard = require('../utils/profileCard');
 const snapshot = require('../utils/userSnapshot');
-const combatStats = require('../utils/combatStats');
-const classes = require('../utils/classes');
-const abilities = require('../utils/abilities');
 
 function buttons(guildId, isOwner) {
     const decorUrl = shop.decorPanelUrl(guildId);
@@ -64,15 +60,10 @@ function buttons(guildId, isOwner) {
 }
 
 async function buildAttachment(target) {
-    const x = xp.get(target.id);
     const dec = shop.getEquippedDecoration(target.id);
     const title = shop.getEquippedTitle(target.id);
     const fx = shop.getEquippedEffect(target.id);
     const p = profile.get(target.id);
-
-    let remain = x.xp;
-    for (let lv = 0; lv < x.level; lv++) remain -= xp.xpForLevel(lv);
-    if (remain < 0) remain = 0;
 
     const { buffer, name } = await profileCard.render({
         userId: target.id,
@@ -80,9 +71,6 @@ async function buildAttachment(target) {
         title: title || '',
         avatarURL: target.displayAvatarURL({ extension: 'png', size: 256 }),
         aboutMe: p.aboutMe || 'Ainda sem biografia…',
-        level: x.level,
-        xpRemain: Math.floor(remain),
-        xpNeed: xp.xpForLevel(x.level),
         bgImage: dec?.image || null,
         love: profileCard.loveTypeFor(target.id),
         effectStyle: fx?.style || null,
@@ -113,19 +101,9 @@ module.exports = {
             });
             const file = await buildAttachment(target);
             const isOwner = message.author.id === target.id;
-            const combat = combatStats.getEffectiveAttrs(target.id);
-            const cls = combat.cls;
-            const eq = abilities.getEquippedAbilities?.(target.id) || { active: [], passive: [] };
-            const activeNames = (eq.active || []).filter(Boolean).map((a) => `${a.emoji || '⚔️'} ${a.name}`).join(' · ') || 'Nenhuma equipada';
-            const passiveNames = (eq.passive || []).filter(Boolean).map((a) => `${a.emoji || '✨'} ${a.name}`).join(' · ') || 'Nenhuma equipada';
-            const attrs = combat.attrs;
             const info = [
-                `✦ **AETERNUS • PERFIL DO JOGADOR**`,
-                `${cls?.emoji || '🧭'} **${cls?.name || 'Sem classe'}** · **Nível ${combat.level}**`,
-                `⚔️ **Atributos:** FOR ${attrs.forca} · DEF ${attrs.defesa} · AGI ${attrs.agilidade} · VIDA ${attrs.vida}`,
-                `🔮 **Místicos:** INT ${attrs.inteligencia} · SOR ${attrs.sorte} · PRE ${attrs.precisao} · RES ${attrs.resistencia}`,
-                `⚔️ **Habilidades:** ${activeNames}`,
-                `🧠 **Passivas:** ${passiveNames}`
+                '✦ **AETERNUS • PERFIL DO JOGADOR**',
+                '**Personalização, biografia e identidade do jogador.**'
             ].join('\n');
             await wait.edit({
                 content: info,
@@ -148,19 +126,9 @@ module.exports = {
             });
             const file = await buildAttachment(target);
             const isOwner = interaction.user.id === target.id;
-            const combat = combatStats.getEffectiveAttrs(target.id);
-            const cls = combat.cls;
-            const eq = abilities.getEquippedAbilities?.(target.id) || { active: [], passive: [] };
-            const activeNames = (eq.active || []).filter(Boolean).map((a) => `${a.emoji || '⚔️'} ${a.name}`).join(' · ') || 'Nenhuma equipada';
-            const passiveNames = (eq.passive || []).filter(Boolean).map((a) => `${a.emoji || '✨'} ${a.name}`).join(' · ') || 'Nenhuma equipada';
-            const attrs = combat.attrs;
             const info = [
-                `✦ **AETERNUS • PERFIL DO JOGADOR**`,
-                `${cls?.emoji || '🧭'} **${cls?.name || 'Sem classe'}** · **Nível ${combat.level}**`,
-                `⚔️ **Atributos:** FOR ${attrs.forca} · DEF ${attrs.defesa} · AGI ${attrs.agilidade} · VIDA ${attrs.vida}`,
-                `🔮 **Místicos:** INT ${attrs.inteligencia} · SOR ${attrs.sorte} · PRE ${attrs.precisao} · RES ${attrs.resistencia}`,
-                `⚔️ **Habilidades:** ${activeNames}`,
-                `🧠 **Passivas:** ${passiveNames}`
+                '✦ **AETERNUS • PERFIL DO JOGADOR**',
+                '**Personalização, biografia e identidade do jogador.**'
             ].join('\n');
             await interaction.editReply({
                 content: info,
