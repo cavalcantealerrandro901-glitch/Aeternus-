@@ -23,13 +23,13 @@ module.exports = {
             .setTitle('📖 Wiki Oficial — Aeternus')
             .setDescription(
                 [
-                    'Guia completo: perfil, classes, guildas, arena, masmorra, economia e jogos.',
+                    'Guia completo: perfil, guildas, masmorra, economia e jogos.',
                     '',
                     '**Atalhos no bot**',
                     '• `O.ajuda` — central de comandos',
                     '• `O.j perfil` — personagem',
                     '• `O.guild` — guildas',
-                    '• `O.pvp` / `O.masmorra` — combate',
+                    '• `O.masmorra` — masmorra',
                     '• `O.minas` — mines (1💣 = 7 gemas p/ multi)',
                     '',
                     link
