@@ -40,8 +40,19 @@ const TRADE_SHOP = [];
 function loadCustomItems() {
     try {
         const stored = store.load('custom_items.json', {}) || {};
-        const safe = Object.fromEntries(Object.entries(stored).filter(([, item]) => item && typeof item === 'object' && !item.classId && !item.exclusive && !item.uniqueAbility && !item.bookAttr));
-        if (Object.keys(safe).length !== Object.keys(stored).length) store.save('custom_items.json', safe);
+        const entries = Object.entries(stored)
+            .filter(([, item]) => item && typeof item === 'object' && !item.classId && !item.exclusive && !item.uniqueAbility && !item.bookAttr)
+            .map(([id, item]) => {
+                const normalized = { ...item };
+                delete normalized.effects;
+                delete normalized.classId;
+                delete normalized.exclusive;
+                delete normalized.uniqueAbility;
+                delete normalized.bookAttr;
+                return [id, normalized];
+            });
+        const safe = Object.fromEntries(entries);
+        if (JSON.stringify(safe) !== JSON.stringify(stored)) store.save('custom_items.json', safe);
         return safe;
     } catch (_) { return {}; }
 }
