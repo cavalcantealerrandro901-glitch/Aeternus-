@@ -56,18 +56,13 @@ function useEmbed(userId, n) {
         emb.setTitle('Não foi possível usar').setDescription(res.error);
         return emb;
     }
-    const title =
-        res.action === 'class'
-            ? '📜 Classe alterada'
-            : res.action === 'book'
-              ? '📗 Livro usado'
-              : '✨ Item usado';
+    const title = res.action === 'book' ? '📗 Item usado' : '✨ Item usado';
     emb.setTitle(title).setDescription(
         [`${res.item.emoji || '🎁'} **${res.item.name}**`, '', ...(res.messages || [])].join(
             '\n'
         )
     );
-    emb.setFooter({ text: 'Aeternus • Itens e progressão' }).setTimestamp();
+    emb.setFooter({ text: 'Aeternus • Inventário' }).setTimestamp();
     return emb;
 }
 
@@ -90,24 +85,15 @@ function unequipEmbed(userId, slot) {
 
 function gearEmbed(userId, username) {
     const eq = player.getEquipped(userId);
-    const bonus = player.getEquipmentBonuses(userId);
     return new EmbedBuilder()
         .setColor(COLOR_EQ)
-        .setTitle(`⚔️ Equipamento · ${username}`)
-        .setDescription(
-            [
-                `**Arma:** ${eq.arma ? `${eq.arma.emoji || ''} ${eq.arma.name}` : '_vazia_'}`,
-                `**Armadura:** ${
-                    eq.armadura ? `${eq.armadura.emoji || ''} ${eq.armadura.name}` : '_vazia_'
-                }`,
-                `**Acessório:** ${
-                    eq.acessorio ? `${eq.acessorio.emoji || ''} ${eq.acessorio.name}` : '_vazio_'
-                }`,
-                '',
-                `Bônus: FOR **${bonus.forca}** · DEF **${bonus.defesa}** · AGI **${bonus.agilidade}** · VIDA **${bonus.vida}**`
-            ].join('\n')
-        )
-        .setFooter({ text: 'Aeternus • Equipamentos e bônus de atributos' })
+        .setTitle('🎒 Equipamentos · ' + username)
+        .setDescription([
+            '**Arma:** ' + (eq.arma ? (eq.arma.emoji || '') + ' ' + eq.arma.name : '_vazia_'),
+            '**Armadura:** ' + (eq.armadura ? (eq.armadura.emoji || '') + ' ' + eq.armadura.name : '_vazia_'),
+            '**Acessório:** ' + (eq.acessorio ? (eq.acessorio.emoji || '') + ' ' + eq.acessorio.name : '_vazio_')
+        ].join('\\n'))
+        .setFooter({ text: 'Aeternus • Equipamentos e inventário' })
         .setTimestamp();
 }
 
