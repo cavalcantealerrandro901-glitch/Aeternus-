@@ -264,14 +264,6 @@ function buildSvg(d, avatarData, bgData) {
     const hasTitle = Boolean(title);
     const aboutLines = wrapText(d.aboutMe || 'Sem biografia ainda.', 34, 4).map(esc);
     const love = d.love || loveTypeFor(d.userId);
-    const level = d.level ?? 0;
-    const xpNow = fmt(d.xpRemain || 0);
-    const xpNeed = fmt(d.xpNeed || 0);
-    const pct = Math.max(
-        0,
-        Math.min(100, Math.floor(((d.xpRemain || 0) / Math.max(1, d.xpNeed || 1)) * 100))
-    );
-
     const fxStyle = d.effectStyle || null;
     const fx = effectLayers(fxStyle);
     const shift = hasTitle ? 28 : 0;
@@ -286,7 +278,7 @@ function buildSvg(d, avatarData, bgData) {
         : `<circle cx="360" cy="132" r="84" fill="#4c1d95"/>
            <text x="360" y="150" text-anchor="middle" font-family="${FONT}" font-size="52" font-weight="700" fill="#ffffff">${esc((d.username || '?')[0]?.toUpperCase() || '?')}</text>`;
 
-    const aboutY0 = 628 + shift;
+    const aboutY0 = 474 + shift;
     const aboutText = aboutLines
         .map(
             (line, i) =>
@@ -294,11 +286,8 @@ function buildSvg(d, avatarData, bgData) {
         )
         .join('\n');
 
-    const barW = 624;
-    const fillW = Math.round((barW * pct) / 100);
     const loveY = 280 + shift;
-    const xpY = 422 + shift;
-    const aboutBoxY = 576 + shift;
+    const aboutBoxY = 422 + shift;
     // espaço extra no rodapé se for fogo
     const aboutH = H - aboutBoxY - (isFire ? 60 : 48);
 
@@ -323,10 +312,6 @@ function buildSvg(d, avatarData, bgData) {
       <stop offset="100%" stop-color="#020617" stop-opacity="0.42"/>
     </linearGradient>
     <clipPath id="av"><circle cx="360" cy="132" r="84"/></clipPath>
-    <linearGradient id="xp" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#c4b5fd"/>
-      <stop offset="100%" stop-color="#f0abfc"/>
-    </linearGradient>
     ${fx.defs}
   </defs>
 
@@ -349,12 +334,6 @@ function buildSvg(d, avatarData, bgData) {
   <text x="58" y="${loveY + 74}" font-family="${FONT}" font-size="26" font-weight="700" fill="#ffffff">${esc(love.name)}</text>
   <text x="58" y="${loveY + 104}" font-family="${FONT}" font-size="16" font-weight="600" fill="#f8fafc">${esc(love.desc)}</text>
 
-  <rect x="40" y="${xpY}" width="${W - 80}" height="136" rx="20" fill="#020617" fill-opacity="0.88" stroke="#c4b5fd" stroke-width="2"/>
-  <text x="58" y="${xpY + 36}" font-family="${FONT}" font-size="15" font-weight="700" fill="#ede9fe" letter-spacing="1.5">EXPERIENCIA</text>
-  <text x="58" y="${xpY + 76}" font-family="${FONT}" font-size="30" font-weight="700" fill="#ffffff">Nivel ${level}</text>
-  <text x="${W - 58}" y="${xpY + 76}" text-anchor="end" font-family="${FONT}" font-size="17" font-weight="700" fill="#ffffff">${xpNow} / ${xpNeed} XP</text>
-  <rect x="48" y="${xpY + 98}" width="${barW}" height="18" rx="9" fill="#1e293b"/>
-  <rect x="48" y="${xpY + 98}" width="${Math.max(0, fillW)}" height="18" rx="9" fill="url(#xp)"/>
 
   <rect x="40" y="${aboutBoxY}" width="${W - 80}" height="${aboutH}" rx="20" fill="#020617" fill-opacity="0.88" stroke="#e2e8f0" stroke-width="2"/>
   <text x="58" y="${aboutBoxY + 38}" font-family="${FONT}" font-size="15" font-weight="700" fill="#f1f5f9" letter-spacing="1.5">SOBRE ELE(A)</text>
