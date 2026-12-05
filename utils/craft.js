@@ -1,6 +1,5 @@
 const store = require('./store');
 const player = require('./player');
-const xp = require('./xp');
 const items = require('./items');
 
 const CRAFT_CD_MS = 24 * 60 * 60 * 1000;
@@ -104,20 +103,6 @@ function canCraft(userId, recipeId) {
     const profile = player.get(userId);
     if (!profile?.name) return { ok: false, error: 'Crie um personagem com `O.j criar`.' };
 
-    const st = xp.get(userId);
-    if (st.level < (recipe.minLevel || 1)) {
-        return {
-            ok: false,
-            error: `Nível mínimo: **${recipe.minLevel}** (você: ${st.level}).`
-        };
-    }
-
-    if (recipe.needClass && profile.classId !== recipe.needClass) {
-        return {
-            ok: false,
-            error: `Esta receita é exclusiva da classe **${recipe.needClass}**.`
-        };
-    }
 
     const resultDef = items.getItemDef(recipe.result);
     if (resultDef?.rarity === 'lendario') {
@@ -154,17 +139,16 @@ function canCraft(userId, recipeId) {
             userId,
             (it) =>
                 String(it.rarity || '') === recipe.needItemRarity &&
-                (!recipe.needClass || it.classId === recipe.needClass)
         );
         if (found.index < 0) {
             return {
                 ok: false,
-                error: `Falta um item **${recipe.needItemRarity}** da classe no inventário (será consumido).`
+                error: `Falta um item de raridade **${recipe.needItemRarity}** no inventário (será consumido).`
             };
         }
     }
 
-    return { ok: true, recipe, profile, level: st.level, resultDef };
+    return { ok: true, recipe, profile, resultDef };
 }
 
 function doCraft(userId, recipeId) {
@@ -185,7 +169,6 @@ function doCraft(userId, recipeId) {
             userId,
             (it) =>
                 String(it.rarity || '') === recipe.needItemRarity &&
-                (!recipe.needClass || it.classId === recipe.needClass)
         );
         if (found.index >= 0) removeInventoryAt(userId, found.index);
     }
@@ -241,15 +224,6 @@ function doSalvage(userId, invIndex) {
     return { ok: true, item, materials: clean };
 }
 
-function onLevelUp(userId, classId, level) {
-    const gains = items.rollLevelMaterials(level);
-    if (classId && items.ESSENCE_BY_CLASS[classId] && Math.random() < 0.2) {
-        gains[items.ESSENCE_BY_CLASS[classId]] = (gains[items.ESSENCE_BY_CLASS[classId]] || 0) + 1;
-    }
-    addMaterials(userId, gains);
-    return gains;
-}
-
 module.exports = {
     materialsOf,
     addMaterials,
@@ -258,7 +232,6 @@ module.exports = {
     canCraft,
     doCraft,
     doSalvage,
-    onLevelUp,
     lastLegendaryCraft,
     CRAFT_CD_MS
 };
