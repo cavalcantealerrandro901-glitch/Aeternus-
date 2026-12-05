@@ -56,6 +56,18 @@ function modal(d, field) {
     m.addComponents(new ActionRowBuilder().addComponents(input));
     return m;
 }
+function dashboardLinkRow(guildId) {
+    const base = String(process.env.AETERNUS_DASHBOARD_URL || process.env.DASHBOARD_URL || 'https://aeternus-qsrc.onrender.com').replace(/\\/+$/, '');
+    const url = base + '/admin/' + encodeURIComponent(guildId) + '?panel=criar-modelo-sorteios';
+    return new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+            .setLabel('Abrir painel de sorteios')
+            .setEmoji('🌐')
+            .setStyle(ButtonStyle.Link)
+            .setURL(url)
+    );
+}
+
 function parseRoleIds(value, guild) {
     return [...new Set(String(value || '').split(/[\s,;]+/).map(x => x.replace(/[<@&>]/g, '')).filter(x => /^\d{15,22}$/.test(x) && guild.roles.cache.has(x)))].slice(0, 25);
 }
@@ -83,7 +95,7 @@ module.exports = {
             createdAt: Date.now()
         };
         drafts.set(key, d);
-        await i.reply({ embeds: [embed(d, i.guild)], components: buttons(key) });
+        await i.reply({ embeds: [embed(d, i.guild)], components: [...buttons(key), dashboardLinkRow(i.guildId)] });
         d.message = await i.fetchReply();
         const expiry = setTimeout(() => drafts.delete(key), 1800000);
         if (expiry.unref) expiry.unref();
@@ -109,7 +121,7 @@ module.exports = {
             });
             setSettings(i.guildId, { drops: { sorteioModels: models } });
             drafts.delete(key);
-            return i.update({ embeds: [embed(d, i.guild, true)], components: buttons(key, true) });
+            return i.update({ embeds: [embed(d, i.guild, true)], components: [...buttons(key, true), dashboardLinkRow(i.guildId)] });
         }
         if (action === 'cancel') {
             drafts.delete(key);
