@@ -35,7 +35,6 @@ const CATEGORIES = {
             { name: 'minas', desc: 'Mines', usage: 'minas <valor>', example: 'O.minas 500', about: 'Jogo de minas: escolha casas e saque antes de explodir.' },
             { name: 'blackjack', desc: 'Blackjack 21', usage: 'blackjack <valor>', example: 'O.bj 1000', about: 'Clássico 21 contra o dealer.' },
             { name: 'quiz', desc: 'Quiz', usage: 'quiz [tema]', example: 'O.quiz matemática', about: 'Perguntas no canal até o tempo acabar; ranking de acertos.' },
-            { name: 'pvp', desc: 'Duelo PVP', usage: 'pvp @user', example: 'O.pvp @user', about: 'Duelo por turnos entre jogadores.' }
         ]
     },
     moderacao: {
@@ -178,8 +177,6 @@ function findCommand(query) {
         guilda: 'guild',
         cla: 'guild',
         clan: 'guild',
-        pvp: 'arena',
-        duelo: 'arena',
         mines: 'minas',
         mine: 'minas',
         skills: 'habilidades',
