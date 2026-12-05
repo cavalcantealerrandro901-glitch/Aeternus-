@@ -146,6 +146,11 @@ function getSettings(guildId) {
             : DEFAULT.drops.templates,
         sorteioModels: Array.isArray(g.drops?.sorteioModels) ? g.drops.sorteioModels : []
     };
+    // Ignora configurações legadas dos sistemas removidos.
+    delete out.xp;
+    delete out.levels;
+    if (out.drops?.requirements) delete out.drops.requirements.minLevel;
+
     out.shop = {
         ...DEFAULT.shop,
         ...(g.shop || {}),
