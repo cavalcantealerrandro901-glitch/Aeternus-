@@ -20,7 +20,6 @@ function sideBlock(label, userId, side) {
     return [
         `**${label}** · <@${userId}> ${side.confirmed ? '✅' : '⏳'}`,
         `✨ Éter: **${side.eter || 0}**`,
-        `⚡ Intensidade: **${side.intensity || 0}**`,
         `📦 Itens: ${items}`
     ].join('\n');
 }
@@ -51,11 +50,6 @@ function tradeRows(session) {
                 .setCustomId('troca:eter:' + session.id)
                 .setLabel('Éter')
                 .setEmoji('✨')
-                .setStyle(ButtonStyle.Primary),
-            new ButtonBuilder()
-                .setCustomId('troca:int:' + session.id)
-                .setLabel('Intensidade')
-                .setEmoji('⚡')
                 .setStyle(ButtonStyle.Primary),
             new ButtonBuilder()
                 .setCustomId('troca:item:' + session.id)
@@ -95,7 +89,7 @@ function resolveUser(message, args) {
 module.exports = {
     name: 'troca',
     aliases: ['trade', 'trocar'],
-    description: 'Troca éter, itens e intensidade com outro jogador (Discord)',
+    description: 'Troca éter e itens com outro jogador (Discord)',
     category: 'economia',
 
     data: new SlashCommandBuilder()
@@ -109,7 +103,7 @@ module.exports = {
         const target = await resolveUser(message, args);
         if (!target || target.bot) {
             return message.reply(
-                'Uso: `O.troca @jogador`\nTroca **éter**, **itens** e **intensidade** direto no Discord.'
+                'Uso: `O.troca @jogador`\nTroca **éter** e **itens** direto no Discord.'
             );
         }
         if (target.id === message.author.id) {
@@ -170,16 +164,15 @@ module.exports = {
                 .catch(() => {});
         }
 
-        if (action === 'eter' || action === 'int') {
-            const isEter = action === 'eter';
+        if (action === 'eter') {
             const modal = new ModalBuilder()
-                .setCustomId('troca:modal:' + (isEter ? 'eter' : 'int') + ':' + tradeId)
-                .setTitle(isEter ? 'Ofertar Éter' : 'Ofertar Intensidade');
+                .setCustomId('troca:modal:eter:' + tradeId)
+                .setTitle('Ofertar Éter');
             modal.addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
                         .setCustomId('valor')
-                        .setLabel(isEter ? 'Quantidade de éter' : 'Pontos de intensidade')
+                        .setLabel('Quantidade de éter')
                         .setStyle(TextInputStyle.Short)
                         .setRequired(true)
                         .setPlaceholder('Ex: 100 · 0 para zerar')
@@ -258,17 +251,15 @@ module.exports = {
             const other = side === 'a' ? session.b : session.a;
             const bothEmpty =
                 !mine.eter &&
-                !mine.intensity &&
                 !(mine.itemIndexes || []).length &&
                 !other.eter &&
-                !other.intensity &&
                 !(other.itemIndexes || []).length;
 
             if (bothEmpty && !mine.confirmed) {
                 return interaction
                     .reply({
                         content:
-                            'Monte a oferta com **Éter**, **Intensidade** ou **Itens** antes de confirmar.',
+                            'Monte a oferta com **Éter** ou **Itens** antes de confirmar.',
                         ephemeral: true
                     })
                     .catch(() => {});
@@ -294,7 +285,7 @@ module.exports = {
                             new EmbedBuilder()
                                 .setColor(0x34d399)
                                 .setTitle('Troca finalizada')
-                                .setDescription('Éter, itens e intensidade foram transferidos.')
+                                .setDescription('Éter e itens foram transferidos.')
                         ],
                         components: []
                     })
@@ -328,7 +319,8 @@ module.exports = {
             0,
             Math.floor(Number(String(raw).replace(/[^\d.-]/g, '')) || 0)
         );
-        const patch = kind === 'eter' ? { eter: n } : { intensity: n };
+        if (kind !== 'eter') return interaction.reply({ content: 'Tipo de oferta inválido.', ephemeral: true }).catch(() => {});
+        const patch = { eter: n };
         const res = trade.setOffer(tradeId, interaction.user.id, patch);
         if (!res.ok) {
             return interaction.reply({ content: '❌ ' + res.error, ephemeral: true }).catch(() => {});
