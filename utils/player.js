@@ -3,8 +3,6 @@ const itemsCatalog = require('./items');
 const crypto = require('crypto');
 
 const INVENTORY_BASE_CAPACITY = 10;
-const INVENTORY_LEVEL_STEP = 20;
-const INVENTORY_CAPACITY_STEP = 5;
 const SELL_VALUES = { comum:30000, incomum:75000, raro:150000, epico:300000, lendario:750000, lendaria:750000, mitico:1500000, mitica:1500000, cosmico:3000000, cosmica:3000000, unica:5000000 };
 
 const ITEM_CATEGORIES = [
@@ -26,7 +24,6 @@ function getInventorySpace(userId) { return Math.max(0, getInventoryCapacity(use
 function getSellValue(item) { const rarity = String(item?.rarity||'comum').toLowerCase(); return SELL_VALUES[rarity]||SELL_VALUES.comum; }
 function isStackable(item) { return !!(item && (item.stackable || item.category === 'consumivel' || item.category === 'material')); }
 
-function maxManaFromLevel() { return 20; }
 
 function create(userId, { name, photoUrl } = {}) {
     const data = all();
@@ -186,6 +183,8 @@ function useItem(userId, index1) { return { ok: false, error: 'Use o comando O.u
 function listMissing(userIds) { return userIds.filter((id) => !has(id)); }
 function count() { return Object.keys(all()).filter((id) => has(id)).length; }
 function purgeRemovedRpgData() {
+    // Também limpa o catálogo persistido de itens exclusivos antigos.
+    itemsCatalog.loadCustomItems?.();
     const data = all();
     const removedIds = new Set([
         'espada_do_ceu', 'armadura_do_veu', 'colar_da_ressurreicao',
@@ -209,6 +208,11 @@ function purgeRemovedRpgData() {
             const before = profile.inventory.length;
             profile.inventory = profile.inventory.filter(item => !obsolete(item));
             removedItems += before - profile.inventory.length;
+            for (const item of profile.inventory) {
+                for (const key of ['effects', 'classId', 'exclusive', 'uniqueAbility', 'bookAttr']) {
+                    if (Object.prototype.hasOwnProperty.call(item, key)) { delete item[key]; changed = true; }
+                }
+            }
             if (before !== profile.inventory.length) changed = true;
         }
         if (profile.equipped && typeof profile.equipped === 'object') {
@@ -217,10 +221,14 @@ function purgeRemovedRpgData() {
                     profile.equipped[slot] = null;
                     removedItems++;
                     changed = true;
+                } else if (profile.equipped[slot] && typeof profile.equipped[slot] === 'object') {
+                    for (const key of ['effects', 'classId', 'exclusive', 'uniqueAbility', 'bookAttr']) {
+                        if (Object.prototype.hasOwnProperty.call(profile.equipped[slot], key)) { delete profile.equipped[slot][key]; changed = true; }
+                    }
                 }
             }
         }
-        for (const key of ['classId', 'class', 'classProgress', 'abilities', 'activeAbilities', 'passiveAbilities', 'passives', 'attrs', 'attrPoints']) {
+        for (const key of ['classId', 'class', 'classProgress', 'classLevel', 'classTier', 'abilities', 'activeAbilities', 'passiveAbilities', 'passives', 'skills', 'habilidades', 'attrs', 'attributes', 'attrPoints', 'level', 'xp', 'experience']) {
             if (Object.prototype.hasOwnProperty.call(profile, key)) {
                 delete profile[key];
                 changed = true;
@@ -246,7 +254,7 @@ function remove(userId) {
 
 module.exports = {
     remove, ITEM_CATEGORIES, all, save, has, get, create, update, addItem, sellItem, getSellValue, getInventoryCapacity, getInventoryUsed, getInventorySpace, removeItemAt,
-    getInventory, itemCategory, maxManaFromLevel, listMissing, count, getEquipped, equipItem, unequipSlot, useItem, equipSlotFor,
+    getInventory, itemCategory, listMissing, count, getEquipped, equipItem, unequipSlot, useItem, equipSlotFor,
     ensureEquipped, normalizeInventory, getBattleAvatar, setBattleAvatar, getBattlePhoto, isStackable,
     purgeRemovedRpgData
 };
