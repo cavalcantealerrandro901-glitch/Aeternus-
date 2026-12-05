@@ -79,11 +79,10 @@ const CATEGORIES = {
         id: 'rpg',
         label: 'RPG / Combate',
         emoji: '⚔️',
-        description: 'Perfil, guildas e arena',
+        description: 'Perfil e guildas',
         commands: [
             { name: 'j', desc: 'Perfil do personagem', usage: 'j [perfil|criar]', example: 'O.j perfil', about: 'Cria e gerencia o perfil do jogador e a guilda.' },
             { name: 'guild', desc: 'Sistema de guildas', usage: 'guild [criar|info|convidar|…]', example: 'O.guild criar', about: 'Cria guilda no PV (nome, tag, descrição, boas-vindas, imagem), banco, ranking.' },
-            { name: 'arena', desc: 'PvP 1v1', usage: 'arena|pvp @user', example: 'O.pvp @user', about: 'Inicia um duelo PvP 1v1 no painel web.' },
             { name: 'masmorra', desc: 'Masmorra PvE', usage: 'masmorra', example: 'O.masmorra', about: 'Pisos com várias ondas de monstros e boss no final.' },
             { name: 'dar', desc: 'Dar itens (admin)', usage: 'dar @user <tipo> …', example: 'O.dar @user item <id>', about: 'Admin: éter, cristais e itens.' },
             { name: 'excluiritem', desc: 'Remover item do inventário', usage: 'excluiritem', example: 'O.excluiritem', about: 'Remove itens do inventário.' },
