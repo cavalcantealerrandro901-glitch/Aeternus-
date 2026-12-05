@@ -76,7 +76,7 @@ const CATEGORIES = {
     },
     rpg: {
         id: 'rpg',
-        label: 'RPG / Combate',
+        label: 'Jogador / Comunidade',
         emoji: '⚔️',
         description: 'Perfil e guildas',
         commands: [
@@ -169,16 +169,12 @@ function findCommand(query) {
         ui: 'userinfo',
         si: 'serverinfo',
         top: 'rank',
-        topxp: 'rank',
-        rankxp: 'rank',
-        xpglobal: 'rank',
         lb: 'rank',
         guilda: 'guild',
         cla: 'guild',
         clan: 'guild',
         mines: 'minas',
         mine: 'minas',
-        skills: 'habilidades',
         passiva: 'passivas',
         perfil: 'j',
         jogador: 'j'
