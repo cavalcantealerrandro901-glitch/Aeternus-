@@ -39,10 +39,10 @@ O banco continua sendo o **mesmo MongoDB Atlas** — Render e VPS compartilham o
 Coleção `aeternus_store` (documentos por arquivo lógico):
 
 - `players.json` — perfis
-- `xp.json` — níveis/atributos
-- `ability_loadouts.json` — loadouts
-- `custom_classes.json` — classes custom
-- economia, arena, settings, etc.
+- `players.json` — perfis e inventários
+- economia, guildas, drops, settings e demais sistemas ativos.
+
+Os arquivos legados de XP/classes não são mais carregados pelo bot; dados históricos não são apagados por esta alteração.
 
 Backups em `aeternus_backups`.
 
