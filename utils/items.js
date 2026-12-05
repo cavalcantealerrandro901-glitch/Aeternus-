@@ -32,6 +32,8 @@ const ITEMS = {
 
 };
 
+const REMOVED_CLASS_ITEM_IDS = new Set(["acessorio_anel_da_corrente_celeste","acessorio_anel_do_conhecimento","acessorio_anel_do_vendaval","acessorio_bracelete_do_combate","acessorio_broto_ancestral","acessorio_coracao_incandescente","acessorio_cristal_congelado","acessorio_cristal_glacial","acessorio_emblema_do_guardiao","acessorio_fragmento_do_amanhecer","acessorio_fragmento_do_eclipse","acessorio_fragmento_do_monolito","acessorio_fragmento_solar","acessorio_medalhao_carmesim","acessorio_medalhao_das_sombras","acessorio_medalhao_do_duelista","acessorio_nucleo_alquimico","acessorio_nucleo_arcano","acessorio_nucleo_da_fornalha","acessorio_nucleo_de_pedra","acessorio_nucleo_do_trovao","acessorio_nucleo_sombrio","acessorio_nucleo_tempestuoso","acessorio_nucleo_vulcanico","acessorio_olho_do_cacador","acessorio_perola_abissal","acessorio_perola_da_mare","acessorio_presa_do_rastreador","acessorio_semente_ancestral","acessorio_totem_da_furia","arma_adaga_do_silencio","arma_arco_da_cacada","arma_arco_do_olho_preciso","arma_cajado_da_chama_eterna","arma_cajado_da_mare","arma_cajado_da_natureza_viva","arma_cajado_da_terra_profunda","arma_cajado_do_eclipse","arma_cajado_do_gelo_eterno","arma_cajado_do_primeiro_sol","arma_cajado_do_relampago","arma_cajado_dos_ventos","arma_escudo_do_bastiao","arma_espada_da_corrente_celeste","arma_espada_da_mare_profunda","arma_espada_do_eter_arcano","arma_espada_do_inverno_eterno","arma_espada_do_primeiro_raio","arma_grimorio_arcano","arma_lamina_da_erupcao","arma_lamina_da_floresta_viva","arma_lamina_do_eclipse","arma_lamina_do_monolito","arma_lamina_do_primeiro_corte","arma_lamina_do_relampago","arma_lamina_do_sangue_negro","arma_machado_da_furia","arma_maleta_da_grande_alquimia","arma_manoplas_do_impacto","arma_martelo_da_forja","armadura_armadura_da_corrente_celeste","armadura_armadura_da_erupcao","armadura_armadura_da_floresta_viva","armadura_armadura_da_forja","armadura_armadura_da_mare_profunda","armadura_armadura_do_bastiao","armadura_armadura_do_eclipse","armadura_armadura_do_eter_arcano","armadura_armadura_do_inverno_eterno","armadura_armadura_do_monolito","armadura_armadura_do_primeiro_corte","armadura_armadura_do_primeiro_raio","armadura_armadura_do_rastreador","armadura_armadura_do_relampago","armadura_armadura_do_sangue_negro","armadura_armadura_do_silencio","armadura_couraca_da_furia","armadura_couraca_do_impacto","armadura_do_veu","armadura_manto_da_chama","armadura_manto_da_floresta","armadura_manto_da_grande_alquimia","armadura_manto_da_tempestade","armadura_manto_das_mares","armadura_manto_das_trevas","armadura_manto_do_arcano","armadura_manto_do_inverno","armadura_manto_do_monolito","armadura_manto_do_vendaval","armadura_manto_solar","bengala_investigador","caderno_deducoes","capa_detetive_arcano","cetro_da_genese","colar_da_ressurreicao","dado_da_morte","escudo_deducao_cosmica_suprema","espada_do_ceu","foice_grande","livro_agilidade","livro_defesa","livro_forca","livro_vida","manto_cosmico","manto_negro_armadura","olho_infinito_absoluto","orbe_do_arquiteto","reliquia_verdade_absoluta"]);
+
 const store = require('./store');
 
 const RECIPES = {};
@@ -41,7 +43,7 @@ function loadCustomItems() {
     try {
         const stored = store.load('custom_items.json', {}) || {};
         const entries = Object.entries(stored)
-            .filter(([, item]) => item && typeof item === 'object' && !item.classId && !item.exclusive && !item.uniqueAbility && !item.bookAttr)
+            .filter(([, item]) => item && typeof item === 'object' && !REMOVED_CLASS_ITEM_IDS.has(String(item.id || '')) && !item.classId && !item.exclusive && !item.uniqueAbility && !item.bookAttr)
             .map(([id, item]) => {
                 const normalized = { ...item };
                 delete normalized.effects;
@@ -65,7 +67,7 @@ function createCustomItems(list) {
     const created = [];
     for (const raw of Array.isArray(list) ? list : []) {
         const id = String(raw.id || '').trim().toLowerCase();
-        if (!id || custom[id]) continue;
+        if (!id || REMOVED_CLASS_ITEM_IDS.has(id) || custom[id]) continue;
         const category = String(raw.category || '').toLowerCase();
         const item = {
             id,
@@ -84,6 +86,7 @@ function createCustomItems(list) {
 
 function getItemDef(id) {
     const key = String(id || '').trim().toLowerCase();
+    if (REMOVED_CLASS_ITEM_IDS.has(key)) return null;
     return ITEMS[id] || ITEMS[key] || loadCustomItems()[key] || null;
 }
 
@@ -120,8 +123,13 @@ function listItems(filter) {
     });
 }
 
+function isRemovedLegacyItem(id) {
+    return REMOVED_CLASS_ITEM_IDS.has(String(id || '').trim().toLowerCase());
+}
+
 module.exports = {
     RARITY,
+    isRemovedLegacyItem,
     ITEMS,
     RECIPES,
     TRADE_SHOP,
