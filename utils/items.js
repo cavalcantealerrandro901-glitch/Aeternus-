@@ -19,7 +19,6 @@ const ITEMS = {
         emoji: '⚔️',
         category: 'arma',
         rarity: 'comum',
-        effects: { forca: 3 },
         desc: 'Lâmina simples.'
     },
     escudo_madeira: {
@@ -28,7 +27,6 @@ const ITEMS = {
         emoji: '🛡️',
         category: 'armadura',
         rarity: 'comum',
-        effects: { defesa: 2 },
         desc: 'Proteção leve.'
     },
 
@@ -64,7 +62,6 @@ function createCustomItems(list) {
             emoji: String(raw.emoji || '🎒'),
             category: ['armadura', 'acessorio', 'consumivel'].includes(category) ? category : 'acessorio',
             rarity: String(raw.rarity || 'comum').toLowerCase(),
-            effects: raw.effects && typeof raw.effects === 'object' ? raw.effects : {},
             desc: String(raw.description || raw.desc || ''),
         };
         custom[id] = item;
@@ -89,7 +86,6 @@ function instantiateItem(id, overrides = {}) {
         emoji: def.emoji || '📦',
         category: def.category || 'misc',
         rarity: def.rarity || 'comum',
-        effects: { ...(def.effects || {}) },
         desc: def.desc || '',
         consumable: !!def.consumable,
         ...overrides
