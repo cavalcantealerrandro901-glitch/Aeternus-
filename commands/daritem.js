@@ -109,7 +109,7 @@ module.exports = {
                     'Uso: `O.daritem @usuário <item> [quantidade]`',
                     '',
                     'Exemplos:',
-                    '• `O.daritem @user cajado_arcano`',
+                    '• `O.daritem @user espada_ferro`',
                     '• `O.daritem @user Espada Lendária Custom`'
                 ].join('\n')
             );
