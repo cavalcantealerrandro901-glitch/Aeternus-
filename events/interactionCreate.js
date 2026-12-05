@@ -119,7 +119,6 @@ module.exports = {
                 const parts = id.split(':');
                 let cmd = client.commands.get(parts[0]);
                 if (!cmd && (parts[0] === 'bj' || parts[0] === 'blackjack')) cmd = client.commands.get('blackjack') || client.commands.get('bj');
-                if (!cmd && (parts[0] === 'pvp' || parts[0] === 'arena')) cmd = client.commands.get('arena');
                 if (!cmd && parts[0] === 'j') cmd = client.commands.get('j');
                 if (!cmd && parts[0] === 'rank') cmd = client.commands.get('rank');
                 if (!cmd && parts[0] === 'quiz') cmd = client.commands.get('quiz');
