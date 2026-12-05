@@ -82,7 +82,6 @@ const CATEGORIES = {
         commands: [
             { name: 'j', desc: 'Perfil do personagem', usage: 'j [perfil|criar]', example: 'O.j perfil', about: 'Cria e gerencia o perfil do jogador e a guilda.' },
             { name: 'guild', desc: 'Sistema de guildas', usage: 'guild [criar|info|convidar|…]', example: 'O.guild criar', about: 'Cria guilda no PV (nome, tag, descrição, boas-vindas, imagem), banco, ranking.' },
-            { name: 'masmorra', desc: 'Masmorra PvE', usage: 'masmorra', example: 'O.masmorra', about: 'Pisos com várias ondas de monstros e boss no final.' },
             { name: 'dar', desc: 'Dar itens (admin)', usage: 'dar @user <tipo> …', example: 'O.dar @user item <id>', about: 'Admin: éter, cristais e itens.' },
             { name: 'excluiritem', desc: 'Remover item do inventário', usage: 'excluiritem', example: 'O.excluiritem', about: 'Remove itens do inventário.' },
             { name: 'trocar', desc: 'Troca entre jogadores', usage: 'trocar @user', example: 'O.trocar @user', about: 'Sistema de troca de itens.' }
