@@ -117,7 +117,6 @@ function buildEmbed(drop, guild, authorTag) {
     const total = drops.participantCount(drop);
     const req = drops.getRequirements(guild.id, drop);
     const reqLines = [];
-    if (req.minLevel > 0) reqLines.push('• Nível mínimo: **' + req.minLevel + '**');
     if (req.minMessagesDay > 0) reqLines.push('• Mensagens hoje: **' + req.minMessagesDay + '**');
     if (drop.requireDaily) reqLines.push('• Daily resgatado: **obrigatório**');
     if (req.minMessagesWeek > 0) reqLines.push('• Mensagens na semana: **' + req.minMessagesWeek + '**');
@@ -276,9 +275,6 @@ module.exports = {
             o.setName('entradas_extra').setDescription('Entradas extras para o cargo (padrão: 1)').setRequired(false).setMinValue(1).setMaxValue(100)
         )
         .addIntegerOption((o) =>
-            o.setName('req_level').setDescription('Nível mínimo para participar').setRequired(false).setMinValue(1).setMaxValue(500)
-        )
-        .addIntegerOption((o) =>
             o.setName('req_mensagens').setDescription('Mensagens mínimas enviadas hoje').setRequired(false).setMinValue(1).setMaxValue(100000)
         )
         .addIntegerOption((o) =>
@@ -382,7 +378,6 @@ module.exports = {
             extraRoleEntries: i.options.getInteger('entradas_extra') || 1,
             bypassRoleId: i.options.getRole('cargo_ignora_requisitos')?.id || null,
             blockedRoleId: i.options.getRole('cargo_bloqueado')?.id || null,
-            minLevel: i.options.getInteger('req_level') || 0,
             minMessagesDay: i.options.getInteger('req_mensagens') || 0,
             minInvites: i.options.getInteger('req_convites') || 0,
             requireDaily: i.options.getBoolean('req_daily') === true
@@ -564,7 +559,6 @@ async function createDropMsg(ctx, opts) {
             ...(conf.requirements || {}),
             bypassRoleIds: [...new Set([...baseBypassRoles, ...(opts.bypassRoleId ? [opts.bypassRoleId] : [])].map(String))],
             blockedRoleIds: [...new Set([...baseBlockedRoles, ...(opts.blockedRoleId ? [opts.blockedRoleId] : [])].map(String))],
-            ...(opts.minLevel ? { minLevel: opts.minLevel } : {}),
             ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {}),
             ...(opts.minInvites ? { minInvites: opts.minInvites } : {})
         };
