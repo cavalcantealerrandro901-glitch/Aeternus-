@@ -12,7 +12,7 @@ const CATEGORY = {
     say: 'servidor', contagem: 'servidor', embed: 'servidor', painel: 'servidor',
     verificar: 'servidor', msg: 'servidor', invites: 'servidor', cargo: 'servidor', role: 'servidor',
     ranking: 'servidor', afk: 'utilidades', help: 'utilidades', ping: 'utilidades',
-    calc: 'utilidades', j: 'utilidades', quiz: 'diversao', rank: 'rpg',
+    calc: 'utilidades', j: 'utilidades', quiz: 'diversao', rank: 'economia',
     play: 'musica', pause: 'musica', resume: 'musica', skip: 'musica', stop: 'musica',
     queue: 'musica', volume: 'musica', nowplaying: 'musica', loop: 'musica'
 };
@@ -56,7 +56,7 @@ const GROUP_DESCRIPTIONS = {
     servidor: 'Configurações e ferramentas do servidor',
     utilidades: 'Comandos úteis do Aeternus',
     diversao: 'Jogos e diversão',
-    rpg: 'Perfil e guildas',
+    rpg: 'Perfil do jogador e guildas',
     musica: 'Reprodução e controle de música',
     geral: 'Outros comandos'
 };
