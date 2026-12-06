@@ -3,49 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily — Aeternus</title>
-    <link rel="stylesheet" href="dashboard.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#090812">
+    <meta name="description" content="Reivindique sua recompensa diária de Éter e mantenha seu legado vivo no universo Aeternus.">
+    <title>Recompensa diária — Aeternus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/dashboard.css">
+    <style>
+        :root{--daily-bg:#090812;--daily-panel:rgba(20,17,37,.82);--daily-line:rgba(174,139,255,.17);--daily-violet:#a77aff;--daily-cyan:#6ce8ff;--daily-muted:#a7a1bd}
+        body.daily-page{background:radial-gradient(ellipse at 50% -15%,rgba(111,67,190,.28),transparent 48%),radial-gradient(ellipse at 90% 60%,rgba(36,119,159,.10),transparent 35%),var(--daily-bg);color:#f8f5ff}
+        .daily-wrap{width:min(1080px,calc(100% - 36px));margin:0 auto;padding:62px 0 76px}
+        .daily-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:58px}
+        .daily-brand{font-weight:800;letter-spacing:.16em;color:#fff;text-decoration:none;font-size:1rem}
+        .daily-brand span{color:var(--daily-violet)}
+        .daily-back{color:#d9d0ef;text-decoration:none;border:1px solid var(--daily-line);border-radius:999px;padding:10px 16px;font-size:.82rem;transition:.2s}
+        .daily-back:hover{border-color:var(--daily-violet);background:rgba(167,122,255,.08)}
+        .daily-hero{text-align:center;max-width:800px;margin:0 auto 44px}
+        .daily-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid rgba(167,122,255,.28);border-radius:999px;background:rgba(167,122,255,.09);color:#cbb3ff;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+        .daily-orb{width:76px;height:76px;margin:25px auto 19px;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:radial-gradient(circle at 35% 28%,#f1e8ff 0,#b58cff 20%,#6840ad 52%,#201633 76%);box-shadow:0 0 28px rgba(167,122,255,.38),inset 0 0 20px rgba(255,255,255,.22);border:1px solid rgba(220,199,255,.45)}
+        .daily-hero h1{font-size:clamp(2.15rem,6vw,4.4rem);line-height:1.04;letter-spacing:-.055em;margin:0 0 18px;font-weight:800}
+        .daily-hero h1 span{background:linear-gradient(100deg,#d8c2ff 8%,#9e72ff 55%,#76eaff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .daily-quote{max-width:700px;margin:0 auto;color:#d5cde7;font-size:clamp(1rem,2.2vw,1.16rem);line-height:1.9}
+        .daily-quote strong{color:#fff}
+        .daily-rule{width:74px;height:2px;margin:27px auto;background:linear-gradient(90deg,transparent,var(--daily-violet),var(--daily-cyan),transparent)}
+        .daily-main-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:18px;align-items:stretch}
+        .daily-panel{background:linear-gradient(145deg,rgba(29,24,49,.92),rgba(15,14,27,.94));border:1px solid var(--daily-line);border-radius:22px;padding:27px;box-shadow:0 22px 65px rgba(0,0,0,.22)}
+        .daily-panel-label{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:#a995d2;font-weight:800}
+        .daily-reward-amount{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.05em;margin:13px 0 4px;color:#fff}
+        .daily-reward-amount span{color:var(--daily-cyan)}
+        .daily-subcopy{color:var(--daily-muted);line-height:1.7;font-size:.91rem}
+        .daily-command{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;margin-top:23px;border-radius:13px;border:1px solid rgba(108,232,255,.2);background:rgba(108,232,255,.055)}
+        .daily-command code{font-family:ui-monospace,SFMono-Regular,monospace;color:#a7f1ff;font-size:1rem}
+        .daily-copy{border:0;border-radius:9px;padding:9px 13px;background:#a77aff;color:#160e25;font-weight:800;cursor:pointer}
+        .daily-copy:hover{filter:brightness(1.12)}
+        .daily-side-title{font-size:1.08rem;margin:0 0 18px}
+        .daily-benefit{display:flex;gap:13px;align-items:flex-start;padding:14px 0;border-bottom:1px solid rgba(174,139,255,.12)}
+        .daily-benefit:last-child{border:0;padding-bottom:0}
+        .daily-benefit-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;background:rgba(167,122,255,.12);font-size:1.05rem}
+        .daily-benefit strong{display:block;font-size:.9rem;margin:1px 0 4px}
+        .daily-benefit p{margin:0;color:var(--daily-muted);font-size:.82rem;line-height:1.6}
+        .daily-streak{margin-top:18px}
+        .daily-streak-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}
+        .daily-streak-head h2{font-size:1rem;margin:0}
+        .daily-streak-head span{font-size:.75rem;color:var(--daily-muted)}
+        .daily-days{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+        .daily-day{min-width:0;text-align:center;padding:12px 4px;border-radius:12px;border:1px solid rgba(174,139,255,.13);background:rgba(255,255,255,.025)}
+        .daily-day b{display:block;font-size:.76rem;color:#c7b9e3;margin-bottom:7px}
+        .daily-day span{font-size:1.1rem}
+        .daily-day small{display:block;color:#827a99;font-size:.63rem;margin-top:6px}
+        .daily-note{margin-top:18px;padding:16px 18px;border-left:2px solid var(--daily-cyan);border-radius:0 12px 12px 0;background:rgba(108,232,255,.045);color:#bcb5ce;font-size:.83rem;line-height:1.7}
+        .daily-footer{text-align:center;margin-top:44px;color:#716b83;font-size:.76rem;letter-spacing:.04em}
+        .daily-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#211936;border:1px solid rgba(167,122,255,.4);color:#f5efff;padding:12px 18px;border-radius:12px;box-shadow:0 12px 35px #0008;transition:.22s;font-size:.86rem}
+        .daily-toast.show{opacity:1;transform:translate(-50%,0)}
+        @media(max-width:760px){.daily-wrap{padding-top:30px}.daily-topline{margin-bottom:43px}.daily-main-grid{grid-template-columns:1fr}.daily-panel{padding:22px}.daily-days{gap:5px}.daily-day{padding:10px 2px}.daily-day span{font-size:.95rem}}
+        @media(prefers-reduced-motion:no-preference){.daily-orb{animation:dailyPulse 4s ease-in-out infinite}@keyframes dailyPulse{50%{box-shadow:0 0 42px rgba(167,122,255,.55),inset 0 0 24px rgba(255,255,255,.3);transform:translateY(-3px)}}}
+    </style>
 </head>
-<body>
-    <header class="header">
-        <nav class="navbar">
-            <div class="logo"><a href="index.html"><span class="logo-accent">AET</span>ERNUS</a></div>
-            <a href="index.html" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">← Início</a>
+<body class="daily-page">
+    <main class="daily-wrap">
+        <nav class="daily-topline" aria-label="Navegação principal">
+            <a class="daily-brand" href="/"><span>AET</span>ERNUS</a>
+            <a class="daily-back" href="/">← Voltar à central</a>
         </nav>
-    </header>
 
-    <main class="container">
-        <section class="hero" style="margin-bottom: 2rem;">
-            <h1>🎁 Recompensas Diárias</h1>
-            <p>Resgate os seus prémios diários para acelerar o seu progresso.</p>
+        <header class="daily-hero">
+            <span class="daily-kicker">✦ Ritual de todos os dias</span>
+            <div class="daily-orb" aria-hidden="true">✧</div>
+            <h1>O Éter aguarda<br><span>por aqueles que retornam.</span></h1>
+            <p class="daily-quote">“O destino não concede eternidade aos distraídos. <strong>Reivindique seu Éter, fortaleça seu legado</strong> e prove que sua presença ainda ecoa neste mundo.”</p>
+            <div class="daily-rule"></div>
+        </header>
+
+        <section class="daily-main-grid" aria-label="Informações da recompensa diária">
+            <article class="daily-panel">
+                <div class="daily-panel-label">✧ Sua recompensa diária</div>
+                <div class="daily-reward-amount"><span>✨</span> Éter</div>
+                <p class="daily-subcopy">Uma recompensa em Éter espera por você. O valor é definido pelas configurações do servidor e pode variar a cada resgate.</p>
+                <div class="daily-command">
+                    <div><div class="daily-panel-label">Comando de resgate</div><code>/daily</code></div>
+                    <button class="daily-copy" id="copy-daily" type="button">Copiar</button>
+                </div>
+                <p class="daily-subcopy" style="margin-top:13px">Abra o Discord e use <strong style="color:#e8dcff">/daily</strong> para consultar seu estado e resgatar a recompensa. Esta página é informativa; o resgate acontece pelo bot.</p>
+            </article>
+
+            <aside class="daily-panel">
+                <h2 class="daily-side-title">O que mantém seu legado?</h2>
+                <div class="daily-benefit">
+                    <span class="daily-benefit-icon">✨</span>
+                    <div><strong>Éter para sua jornada</strong><p>Receba uma quantia aleatória dentro da faixa configurada no servidor.</p></div>
+                </div>
+                <div class="daily-benefit">
+                    <span class="daily-benefit-icon">🔥</span>
+                    <div><strong>Sequência diária</strong><p>Seu histórico registra os dias consecutivos em que você retorna para reivindicar.</p></div>
+                </div>
+                <div class="daily-benefit">
+                    <span class="daily-benefit-icon">🤝</span>
+                    <div><strong>Bônus de parceria</strong><p>Em servidores parceiros, a recompensa diária recebe multiplicador ×2.</p></div>
+                </div>
+                <div class="daily-benefit">
+                    <span class="daily-benefit-icon">🌙</span>
+                    <div><strong>Um novo ciclo</strong><p>O resgate fica disponível novamente após a meia-noite, no horário de Brasília.</p></div>
+                </div>
+            </aside>
         </section>
 
-        <section class="features">
-            <div class="feature-card">
-                <div class="card-icon">🔥</div>
-                <h3>Sequência Atual</h3>
-                <div class="card-description">
-                    <p>7 Dias Consecutivos</p>
-                    <p>Bónus de Ouro: +25%</p>
-                </div>
+        <section class="daily-panel daily-streak" aria-label="Ciclo semanal">
+            <div class="daily-streak-head">
+                <h2>✦ Sete dias. Um legado.</h2>
+                <span>Constância é poder.</span>
             </div>
-
-            <div class="feature-card">
-                <div class="card-icon">💎</div>
-                <h3>Prémio de Hoje</h3>
-                <div class="card-description">
-                    <p>+500 Moedas de Ouro</p>
-                    <p>+10 Gemas Divinas</p>
-                </div>
-                <button onclick="showToast('Recompensa resgatada com sucesso!', 'success')" class="btn btn-card">Coletar Recompensa</button>
+            <div class="daily-days">
+                <div class="daily-day"><b>DIA 01</b><span>✧</span><small>Retorne</small></div>
+                <div class="daily-day"><b>DIA 02</b><span>✦</span><small>Persista</small></div>
+                <div class="daily-day"><b>DIA 03</b><span>◇</span><small>Avance</small></div>
+                <div class="daily-day"><b>DIA 04</b><span>✧</span><small>Resista</small></div>
+                <div class="daily-day"><b>DIA 05</b><span>✦</span><small>Fortaleça</small></div>
+                <div class="daily-day"><b>DIA 06</b><span>◇</span><small>Prossiga</small></div>
+                <div class="daily-day"><b>DIA 07</b><span>✷</span><small>Permaneça</small></div>
             </div>
+            <div class="daily-note">Seu progresso é registrado pelo bot. Para manter a sequência, resgate uma vez por dia; após vários dias sem resgatar, a contagem recomeça. A sequência é um registro de constância, não uma promessa de bônus adicional.</div>
         </section>
+
+        <footer class="daily-footer">AETERNUS • QUE SEU LEGADO NÃO SE APAGUE</footer>
     </main>
-
-    <footer>
-        <p>&copy; 2026 <strong>Aeternus</strong>. Todos os direitos reservados.</p>
-    </footer>
-    <script src="dashboard-app.js"></script>
+    <div class="daily-toast" id="daily-toast" role="status" aria-live="polite">Comando copiado.</div>
+    <script>
+        const copyButton = document.getElementById('copy-daily');
+        const toast = document.getElementById('daily-toast');
+        copyButton.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText('/daily');
+                toast.textContent = 'Comando /daily copiado.';
+            } catch (_) {
+                toast.textContent = 'Use /daily no Discord para resgatar.';
+            }
+            toast.classList.add('show');
+            window.setTimeout(() => toast.classList.remove('show'), 2400);
+        });
+    </script>
 </body>
 </html>
