@@ -54,8 +54,7 @@ function nextDay(day) {
 function getRate(balance) {
     const amount = Math.max(0, Number(balance) || 0);
     if (amount >= 100_000_000) return 0.50;
-    if (amount >= 50_000_000) return 0.40;
-    if (amount >= 10_000_000) return 0.25;
+    if (amount >= 10_000_000) return 0.40;
     if (amount >= 1_000_000) return 0.15;
     if (amount >= MIN_BALANCE) return 0.05;
     return 0;
