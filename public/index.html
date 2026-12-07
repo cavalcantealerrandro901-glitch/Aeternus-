@@ -2,141 +2,67 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090811">
-  <meta name="description" content="Central oficial de administração da Aeternus. Gerencie os servidores onde seu bot está instalado.">
-  <title>Aeternus — Central</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080711">
+  <title>Aeternus</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #090811;
-      --surface: rgba(20, 17, 34, .78);
-      --surface-strong: #151225;
-      --line: rgba(184, 151, 255, .15);
-      --text: #f7f4ff;
-      --muted: #a49bb8;
-      --purple: #a879ff;
-      --purple-bright: #8d4dff;
-      --cyan: #76d9e8;
-    }
+    :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    html { min-height: 100%; scroll-behavior: smooth; }
     body {
-      min-height: 100vh; margin: 0; overflow-x: hidden;
-      color: var(--text); background:
-        radial-gradient(ellipse at 50% 0%, rgba(112, 63, 190, .22), transparent 42%),
-        radial-gradient(ellipse at 90% 65%, rgba(39, 123, 151, .09), transparent 35%), var(--bg);
-      font-family: "Plus Jakarta Sans", sans-serif;
+      min-height: 100svh; margin: 0; overflow: hidden;
+      display: grid; place-items: center;
+      background: radial-gradient(ellipse at center, #211535 0%, #100c1d 42%, #080711 100%);
+      color: #f7f1ff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-    a { color: inherit; text-decoration: none; }
-    .ambient { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: -1; }
-    .ambient::before, .ambient::after {
-      content: ""; position: absolute; width: 360px; height: 360px; border-radius: 50%;
-      filter: blur(115px); opacity: .17;
+    .insignia {
+      position: fixed; width: min(82vw, 720px); height: min(82vw, 720px);
+      left: 50%; top: 50%; transform: translate(-50%, -50%);
+      opacity: .105; filter: drop-shadow(0 0 28px #a66cff);
+      animation: insignia-entrada 2.2s ease-out both;
+      pointer-events: none;
     }
-    .ambient::before { background: #8548ed; top: 20%; left: -230px; }
-    .ambient::after { background: #287f9b; right: -240px; bottom: 5%; }
-    .topbar { width: min(1160px, calc(100% - 40px)); margin: auto; padding: 25px 0; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 1.12rem; font-weight: 800; letter-spacing: .16em; }
-    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(183,145,255,.45); border-radius: 12px; color: #d9c4ff; background: linear-gradient(145deg, rgba(164,111,255,.25), rgba(90,59,145,.08)); box-shadow: 0 0 28px rgba(143,82,255,.18); font-size: 1.25rem; }
-    .brand span:last-child { color: #c7a6ff; }
-    .top-link { color: #c8bfd8; font-size: .88rem; font-weight: 600; transition: color .2s; }
-    .top-link:hover { color: white; }
-    main { width: min(1080px, calc(100% - 40px)); margin: auto; }
-    .hero { min-height: 570px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 70px 0 65px; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: #cbb6f5; background: rgba(124,82,185,.10); font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
-    .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #9d72ff; box-shadow: 0 0 12px #9d72ff; }
-    h1 { max-width: 820px; margin: 28px 0 18px; font-size: clamp(2.7rem, 7vw, 5.5rem); line-height: 1.04; letter-spacing: -.065em; font-weight: 800; }
-    .gradient { background: linear-gradient(100deg, #e5d7ff 5%, #aa7aff 48%, #83d9e7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .intro { max-width: 620px; margin: 0; color: var(--muted); font-size: clamp(.98rem, 2vw, 1.1rem); line-height: 1.85; }
-    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 13px; margin-top: 34px; }
-    .button { min-height: 52px; padding: 0 23px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 13px; border: 1px solid transparent; font: inherit; font-size: .9rem; font-weight: 800; transition: transform .2s, box-shadow .2s, border-color .2s, background .2s; }
-    .button:hover { transform: translateY(-3px); }
-    .button-primary { color: white; background: linear-gradient(110deg, #9254ed, #7040d0); box-shadow: 0 10px 34px rgba(122,69,214,.28); }
-    .button-primary:hover { box-shadow: 0 13px 38px rgba(122,69,214,.42); }
-    .button-secondary { color: #e9e1f7; background: rgba(255,255,255,.035); border-color: rgba(206,190,235,.18); }
-    .button-secondary:hover { border-color: rgba(190,156,255,.48); background: rgba(255,255,255,.07); }
-    .hero-note { margin-top: 19px; color: #756d86; font-size: .76rem; }
-    .section-label { margin: 0 0 17px; color: #9e8bbd; font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-align: center; }
-    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 88px; }
-    .card { min-height: 190px; padding: 25px; border: 1px solid var(--line); border-radius: 19px; background: linear-gradient(145deg, rgba(27,23,44,.82), rgba(15,13,25,.78)); box-shadow: 0 18px 50px rgba(0,0,0,.12); }
-    .card-icon { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(176,139,255,.23); border-radius: 13px; color: #cbb1ff; background: rgba(137,91,214,.12); font-size: 1.15rem; }
-    .card h2 { margin: 19px 0 8px; font-size: 1rem; letter-spacing: -.02em; }
-    .card p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.75; }
-    .bottom { margin: 0 0 50px; padding: 25px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border: 1px solid var(--line); border-radius: 18px; background: rgba(20,17,34,.58); }
-    .bottom strong { display: block; margin-bottom: 5px; font-size: .95rem; }
-    .bottom p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
-    .bottom .button { min-height: 44px; white-space: nowrap; padding: 0 17px; font-size: .82rem; }
-    footer { padding: 24px 20px 30px; border-top: 1px solid rgba(184,151,255,.09); color: #777087; text-align: center; font-size: .75rem; }
-    footer b { color: #bca1e9; font-weight: 700; }
-    @media (max-width: 760px) {
-      .topbar { padding: 19px 0; }
-      .hero { min-height: 520px; padding: 65px 0 55px; }
-      .cards { grid-template-columns: 1fr; margin-bottom: 55px; }
-      .card { min-height: auto; }
-      .bottom { align-items: flex-start; flex-direction: column; }
+    .welcome {
+      position: relative; z-index: 1; padding: 24px;
+      text-align: center; font-size: clamp(2rem, 7vw, 5rem);
+      line-height: 1.12; letter-spacing: -.055em; font-weight: 750;
+      background: linear-gradient(100deg, #f5edff, #c5a0ff 55%, #8bdce8);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      opacity: 0; transform: translateY(22px);
+      animation: aparecer 1.35s cubic-bezier(.2,.75,.25,1) .35s forwards;
+      text-shadow: 0 12px 50px rgba(163,112,255,.12);
     }
-    @media (max-width: 420px) {
-      main, .topbar { width: min(100% - 28px, 1080px); }
-      .actions { width: 100%; flex-direction: column; }
-      .button { width: 100%; }
-      .hero { min-height: 490px; }
+    @keyframes aparecer {
+      to { opacity: 1; transform: translateY(0); }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+    @keyframes insignia-entrada {
+      from { opacity: 0; transform: translate(-50%, -47%) scale(.88); }
+      to { opacity: .105; transform: translate(-50%, -50%) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+      .welcome { opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"></div>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Aeternus início"><span class="brand-mark">✦</span><span>AET<span>ERNUS</span></span></a>
-    <a class="top-link" href="https://discord.gg/2xVhT2RjY" target="_blank" rel="noopener noreferrer">Central de suporte ↗</a>
-  </header>
-
-  <main>
-    <section class="hero">
-      <span class="eyebrow"><i></i> CENTRAL OFICIAL AETERNUS</span>
-      <h1>O controle do seu servidor.<br><span class="gradient">Em um só lugar.</span></h1>
-      <p class="intro">Uma central criada para administrar sua experiência com a Aeternus. Entre com o Discord, escolha seu servidor e acesse as configurações disponíveis.</p>
-      <div class="actions">
-        <a class="button button-primary" href="/servidores">✦ Administrar servidores <span aria-hidden="true">→</span></a>
-        <a class="button button-secondary" href="https://discord.com/oauth2/authorize?client_id=1534937308564946974" target="_blank" rel="noopener noreferrer">＋ Adicionar Aeternus</a>
-      </div>
-      <p class="hero-note">Acesso protegido pela autenticação e pelas permissões da sua conta Discord.</p>
-    </section>
-
-    <section aria-label="Sobre a central">
-      <p class="section-label">SUA CENTRAL DE CONTROLE</p>
-      <div class="cards">
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">⌘</div>
-          <h2>Administração centralizada</h2>
-          <p>Encontre em um único espaço os servidores nos quais você pode gerenciar a Aeternus.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">♙</div>
-          <h2>Acesso pelo Discord</h2>
-          <p>Conecte sua conta e veja somente os servidores em que possui permissão de administração.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">✧</div>
-          <h2>Uma experiência em evolução</h2>
-          <p>Uma base simples e organizada, preparada para receber as próximas ferramentas da Aeternus.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="bottom">
-      <div>
-        <strong>Precisa de ajuda?</strong>
-        <p>Visite a comunidade oficial para tirar dúvidas e acompanhar as novidades.</p>
-      </div>
-      <a class="button button-secondary" href="https://discord.gg/2xVhT2RjY" target="_blank" rel="noopener noreferrer">Abrir comunidade ↗</a>
-    </section>
-  </main>
-
-  <footer>© 2026 <b>Aeternus</b> · Central de Administração</footer>
+  <svg class="insignia" viewBox="0 0 600 600" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e4caff"/>
+        <stop offset=".52" stop-color="#9c65ef"/>
+        <stop offset="1" stop-color="#64d6e8"/>
+      </linearGradient>
+    </defs>
+    <path d="M300 38 492 112v154c0 132-78 232-192 296C186 498 108 398 108 266V112L300 38Z"
+      fill="none" stroke="url(#metal)" stroke-width="13" stroke-linejoin="round"/>
+    <path d="M300 70 461 132v132c0 111-62 194-161 253-99-59-161-142-161-253V132L300 70Z"
+      fill="none" stroke="url(#metal)" stroke-width="4" opacity=".8"/>
+    <path d="m300 139 35 105 111 1-89 65 34 106-91-65-91 65 34-106-89-65 111-1 35-105Z"
+      fill="none" stroke="url(#metal)" stroke-width="10" stroke-linejoin="round"/>
+    <circle cx="300" cy="300" r="19" fill="url(#metal)"/>
+    <path d="M300 91v34M300 475v34M145 300h34M421 300h34"
+      stroke="url(#metal)" stroke-width="7" stroke-linecap="round"/>
+  </svg>
+  <main class="welcome">Bem-vindo ao nosso site</main>
 </body>
 </html>
