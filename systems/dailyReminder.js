@@ -151,6 +151,12 @@ async function tick(client) {
                     continue;
                 }
 
+                // Usuários com mais de 4 dias de inatividade recebem o aviso específico ao meio-dia.
+                if (st.last && daily.daysSince(st.last, day) > 4) {
+                    data[id] = day;
+                    continue;
+                }
+
                 const user = await client.users.fetch(id).catch(() => null);
                 if (!user) {
                     fetchFailed += 1;
