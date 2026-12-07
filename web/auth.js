@@ -279,7 +279,7 @@ function setupAuth(app, client) {
             res.cookie('aeternus_session', sessionId, cookieOptions());
             const returnTo = String(req.cookies?.aeternus_return_to || '').trim();
             res.clearCookie('aeternus_return_to', { path: '/' });
-            res.redirect(returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/dashboard');
+            res.redirect(returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/servidores');
         } catch (e) {
             console.error('[auth] callback:', e.message);
             res.status(500).send('Falha na autenticação');
@@ -289,7 +289,7 @@ function setupAuth(app, client) {
     app.get('/logout', (req, res) => {
         deleteSession(req.cookies?.aeternus_session);
         res.clearCookie('aeternus_session', { path: '/' });
-        res.redirect('/dashboard');
+        res.redirect('/servidores');
     });
 
     app.get('/api/me', async (req, res) => {
