@@ -33,6 +33,8 @@ function formatRemaining(ms) {
 }
 
 function rollReward() {
+    // 25% de chance de não receber nada; 75% de chance de ganhar entre 15k e 35k.
+    if (Math.random() < 0.25) return 0;
     return REWARD_MIN + Math.floor(Math.random() * (REWARD_MAX - REWARD_MIN + 1));
 }
 
@@ -77,17 +79,34 @@ function successEmbed(user, amount, balance) {
         .setTimestamp();
 }
 
+function failureEmbed(user) {
+    return new EmbedBuilder()
+        .setColor(0x777777)
+        .setAuthor({ name: user.username, iconURL: user.displayAvatarURL({ size: 64 }) })
+        .setTitle('🍂 Aeternus • Pedido não atendido')
+        .setDescription([
+            'Desta vez, ninguém pôde ajudar.',
+            '',
+            'Você não recebeu éter neste pedido.',
+            '',
+            '_A chance de não receber nada é de 25%. Você poderá tentar novamente em 1 hora._'
+        ].join('\n'))
+        .setFooter({ text: 'Aeternus Economy • Pedir' })
+        .setTimestamp();
+}
+
 async function run(user, reply) {
     const remaining = getRemaining(user.id);
     if (remaining > 0) return reply({ embeds: [cooldownEmbed(user, remaining)] });
 
     const amount = rollReward();
-    const balance = eter.add(user.id, amount, { reason: 'pedir' });
-
     const cooldowns = getCooldowns();
     cooldowns[user.id] = Date.now();
     store.save(COOLDOWN_KEY, cooldowns);
 
+    if (amount === 0) return reply({ embeds: [failureEmbed(user)] });
+
+    const balance = eter.add(user.id, amount, { reason: 'pedir' });
     return reply({ embeds: [successEmbed(user, amount, balance)] });
 }
 
