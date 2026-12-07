@@ -1,4 +1,4 @@
-const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+const { EmbedBuilder, SlashCommandBuilder, MessageFlags } = require('discord.js');
 const eter = require('../utils/eter');
 const { parseAmount, looksLikeAmount } = require('../utils/parseAmount');
 
@@ -94,7 +94,7 @@ module.exports = {
             i.member,
             [i.options.getUser('usuario', true)],
             i.options.getString('valor'),
-            (p) => (typeof p === 'string' ? i.reply({ content: p, ephemeral: true }) : i.reply(p))
+            (p) => (typeof p === 'string' ? i.reply({ content: p, flags: MessageFlags.Ephemeral }) : i.reply(p))
         );
     }
 };
