@@ -3,8 +3,8 @@ const eter = require('../utils/eter');
 const store = require('../utils/store');
 
 const CD_MS = 20 * 60 * 1000;
-const REWARD_MIN = 30_000;
-const REWARD_MAX = 400_000;
+const REWARD_MIN = 20_000;
+const REWARD_MAX = 40_000;
 const FINE_MIN = 20_000;
 const FINE_MAX = 100_000;
 
