@@ -77,7 +77,6 @@ function buildEmbed(user, st) {
     const min = st.dailyMin ?? 5000;
     const max = st.dailyMax ?? 15000;
     const multiplier = Number(st.multiplier || 1);
-    const inactiveDays = daily.daysSince(st.last);
     const embed = new EmbedBuilder()
         .setFooter({ text: 'AETERNUS ECONOMY • Notificação diária' })
         .setTimestamp();
