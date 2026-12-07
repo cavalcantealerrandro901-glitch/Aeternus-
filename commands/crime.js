@@ -5,8 +5,7 @@ const store = require('../utils/store');
 const CD_MS = 20 * 60 * 1000;
 const REWARD_MIN = 20_000;
 const REWARD_MAX = 40_000;
-const FINE_MIN = 20_000;
-const FINE_MAX = 100_000;
+const FINE_RATE = 0.03;
 
 const CRIMES = [
     { name: 'Assalto ao caixa', emoji: '🏦' },
@@ -55,8 +54,7 @@ function rollReward() {
 }
 
 function rollFine(balance) {
-    const raw = FINE_MIN + Math.floor(Math.random() * (FINE_MAX - FINE_MIN + 1));
-    return Math.min(Math.max(0, balance), raw);
+    return Math.min(Math.max(0, Number(balance) || 0), Math.floor(Math.max(0, Number(balance) || 0) * FINE_RATE));
 }
 
 function successEmbed(user, crime, amount, balance) {
@@ -86,8 +84,8 @@ function failEmbed(user, crime, fine, balance) {
         `**${crime.name}** deu errado.`,
         '',
         fine > 0
-            ? `A polícia te pegou. Multa de **✨ ${fmt(fine)}**.`
-            : 'A polícia te pegou, mas você não tinha éter para pagar a multa.',
+            ? `A polícia te pegou. Multa de **✨ ${fmt(fine)}** (3% do seu saldo).`
+            : 'A polícia te pegou, mas sua multa de 3% ficou abaixo de 1 Éter.',
         `**Saldo:** ✨ **${fmt(balance)}**`,
         '',
         '_Cooldown: 20 minutos · você será avisado no PV quando liberar._'
