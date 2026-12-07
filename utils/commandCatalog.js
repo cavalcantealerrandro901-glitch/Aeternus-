@@ -9,7 +9,7 @@ const CATEGORIES = {
         commands: [
             { name: 'saldo', desc: 'Ver éter', usage: 'saldo [@user]', example: 'O.saldo @user', about: 'Mostra a carteira de éter.' },
             { name: 'daily', desc: 'Recompensa diária', usage: 'daily', example: 'O.daily', about: 'Abre o painel da recompensa diária de éter.' },
-            { name: 'pedir', desc: 'Pedir éter', usage: 'pedir', example: 'O.pedir', about: 'Pede uma ajuda e recebe entre 15.000 e 35.000 éter; cooldown de 1 hora.' },
+            { name: 'pedir', desc: 'Pedir éter', usage: 'pedir', example: 'O.pedir', about: 'Pede éter: 25% de chance de não receber nada e 75% de chance de ganhar entre 15.000 e 35.000; cooldown de 1 hora.' },
             { name: 'banco', desc: 'Ver banco', usage: 'banco [@user]', example: 'O.banco', about: 'Mostra carteira, cofre e total de éter.' },
             { name: 'depositar', desc: 'Depositar no banco', usage: 'depositar <valor|all|half>', example: 'O.dep 1k', about: 'Guarda éter no cofre.' },
             { name: 'sacar', desc: 'Sacar do banco', usage: 'sacar <valor|all|half>', example: 'O.sacar 500', about: 'Retira éter do cofre para a carteira.' },
