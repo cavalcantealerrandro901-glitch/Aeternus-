@@ -126,7 +126,7 @@ module.exports = {
                 { id: 'prize', label: 'Prêmio', value: data.config.prize, placeholder: 'Ex.: 10000 Éter ou Nitro', required: true, max: 100 },
                 { id: 'winners', label: 'Quantidade de ganhadores (1–20)', value: data.config.winners || '1', required: true, max: 2 },
                 { id: 'duration', label: 'Duração (ex.: 30s, 5m, 2h, 1d)', value: data.config.duration || '5m', required: true, max: 20 },
-                { id: 'mention', label: 'Menção: nenhuma, everyone, here ou ID do cargo', value: data.config.mention || 'nenhuma', placeholder: 'nenhuma', required: false, max: 40 }
+                { id: 'mention', label: 'Menção (none/everyone/here/cargo)', value: data.config.mention || 'nenhuma', placeholder: 'nenhuma', required: false, max: 40 }
             ]));
         }
         if (action === 'req') {
