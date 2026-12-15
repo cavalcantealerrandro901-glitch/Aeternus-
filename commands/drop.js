@@ -419,6 +419,10 @@ module.exports = {
             .catch(() => {});
     },
 
+    async createFromCentral(ctx, opts) {
+        return createDropMsg(ctx, { ...opts, isSlash: false, silent: true });
+    },
+
     async handleComponent(interaction) {
         if (!String(interaction.customId || '').startsWith('drop:')) return;
 
@@ -599,9 +603,13 @@ async function createDropMsg(ctx, opts) {
             }
         }
 
-        // Candidatos: canal do painel → canal da interação
+        // Candidatos: canal definido pela Central → canal configurado no painel → canal da interação
         const candidates = [];
-        if (conf.channelId) {
+        if (opts.channelId) {
+            const selected = guild.channels.cache.get(String(opts.channelId)) || (await guild.channels.fetch(String(opts.channelId)).catch(() => null));
+            if (selected) candidates.push(selected);
+        }
+        if (conf.channelId && String(conf.channelId) !== String(opts.channelId || '')) {
             const ch =
                 guild.channels.cache.get(conf.channelId) ||
                 (await guild.channels.fetch(conf.channelId).catch(() => null));
