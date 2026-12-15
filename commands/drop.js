@@ -573,6 +573,7 @@ async function createDropMsg(ctx, opts) {
             ...(opts.minLevel ? { minLevel: opts.minLevel } : {}),
             ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {}),
             ...(opts.minInvites ? { minInvites: opts.minInvites } : {}),
+            ...(opts.accountAgeDays ? { accountAgeDays: opts.accountAgeDays } : {}),
             ...(Array.isArray(opts.requiredRoleIds) && opts.requiredRoleIds.length ? { requiredRoleIds: opts.requiredRoleIds.map(String) } : {})
         };
         if (conf.enabled === false) {
