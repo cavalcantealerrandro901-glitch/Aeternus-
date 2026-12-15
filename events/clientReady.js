@@ -16,14 +16,14 @@ module.exports = {
             console.error('❌ Falha no registro de slash:', e);
         }
 
-        // Recria os cargos registrados do sistema Colorir Nick a cada inicialização.
+        // Remove os cargos que foram criados e registrados pelo sistema Colorir Nick, agora desativado.
         try {
             const colorNick = require('../systems/colorirNick');
-            if (typeof colorNick.rebuildRolesOnStartup === 'function') {
-                await colorNick.rebuildRolesOnStartup(client);
+            if (typeof colorNick.deleteCreatedColorRoles === 'function') {
+                await colorNick.deleteCreatedColorRoles(client);
             }
         } catch (e) {
-            console.error('❌ Falha ao recriar cargos do Colorir Nick:', e);
+            console.error('❌ Falha ao excluir cargos do Colorir Nick:', e);
         }
 
         // status
