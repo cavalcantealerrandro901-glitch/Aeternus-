@@ -126,7 +126,7 @@ module.exports = {
                 { id: 'prize', label: 'Prêmio', value: data.config.prize, placeholder: 'Ex.: 10000 Éter ou Nitro', required: true, max: 100 },
                 { id: 'winners', label: 'Quantidade de ganhadores (1–20)', value: data.config.winners || '1', required: true, max: 2 },
                 { id: 'duration', label: 'Duração (ex.: 30s, 5m, 2h, 1d)', value: data.config.duration || '5m', required: true, max: 20 },
-                { id: 'mention', label: 'Menção (nenhuma, @everyone, @here ou ID de cargo)', value: data.config.mention || 'nenhuma', placeholder: 'nenhuma', required: false, max: 40 }
+                { id: 'mention', label: 'Menção: nenhuma, everyone, here ou ID do cargo', value: data.config.mention || 'nenhuma', placeholder: 'nenhuma', required: false, max: 40 }
             ]));
         }
         if (action === 'req') {
@@ -150,7 +150,7 @@ module.exports = {
             const created = await dropCommand.createFromCentral(ctx, {
                 premio: c.prize, tempo: c.duration || '5m', winners, channelId: channel.id,
                 centralRequirementsText: req.description,
-                minLevel: req.minLevel, minMessagesDay: req.minMessagesDay, minInvites: req.minInvites,
+                minLevel: req.minLevel, minMessagesDay: req.minMessagesDay, minInvites: req.minInvites, accountAgeDays: req.accountAgeDays,
                 requireDaily: req.requireDaily,
                 requiredRoleIds: req.requiredRoleIds,
                 announceContent: mention.content,
