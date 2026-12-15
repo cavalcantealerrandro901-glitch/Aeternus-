@@ -140,6 +140,74 @@ async function rebuildRolesOnStartup(_client) {
     return;
 }
 
+async function deleteCreatedColorRoles(client) {
+    const state = getState();
+    let deleted = 0;
+    let skipped = 0;
+
+    for (const [guildId, guildState] of Object.entries(state)) {
+        const roleIds = new Set();
+        for (const panel of (Array.isArray(guildState?.panels) ? guildState.panels : [])) {
+            for (const color of (Array.isArray(panel?.colors) ? panel.colors : [])) {
+                if (color?.roleId) roleIds.add(String(color.roleId));
+            }
+        }
+        for (const selection of Object.values(guildState?.selections || {})) {
+            if (selection?.roleId) roleIds.add(String(selection.roleId));
+        }
+        if (!roleIds.size) continue;
+
+        const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+        if (!guild) {
+            console.warn('[colorirNick] Servidor ' + guildId + ' indisponível; cargos registrados não foram removidos.');
+            skipped += roleIds.size;
+            continue;
+        }
+
+        const me = guild.members.me || await guild.members.fetchMe().catch(() => null);
+        if (!me?.permissions?.has(PermissionFlagsBits.ManageRoles)) {
+            console.warn('[colorirNick] Sem Gerenciar cargos no servidor ' + guildId + '; cargos registrados preservados.');
+            skipped += roleIds.size;
+            continue;
+        }
+
+        const removedIds = new Set();
+        for (const roleId of roleIds) {
+            const role = guild.roles.cache.get(roleId) || await guild.roles.fetch(roleId).catch(() => null);
+            if (!role) {
+                removedIds.add(roleId);
+                continue;
+            }
+            if (role.managed || role.position >= me.roles.highest.position) {
+                console.warn('[colorirNick] Cargo ' + roleId + ' não removido: gerenciado ou acima da hierarquia do bot.');
+                skipped++;
+                continue;
+            }
+            try {
+                await role.delete('Aeternus • remoção dos cargos do sistema Colorir Nick desativado');
+                removedIds.add(roleId);
+                deleted++;
+            } catch (error) {
+                console.warn('[colorirNick] Falha ao excluir o cargo ' + roleId + ': ' + error.message);
+                skipped++;
+            }
+        }
+
+        if (removedIds.size) {
+            guildState.selections = Object.fromEntries(
+                Object.entries(guildState.selections || {}).filter(([, selection]) => !removedIds.has(String(selection?.roleId)))
+            );
+            for (const panel of (Array.isArray(guildState.panels) ? guildState.panels : [])) {
+                panel.colors = (panel.colors || []).filter(color => !removedIds.has(String(color?.roleId)));
+            }
+            state[guildId] = guildState;
+            store.save(STATE_KEY, state);
+        }
+    }
+
+    console.log('[colorirNick] Limpeza concluída: ' + deleted + ' cargo(s) excluído(s); ' + skipped + ' não removido(s).');
+}
+
 // Sistema Colorir Nick desativado: não registra eventos de reação nem atribui cargos.
 function setup(_client) {
     return;
@@ -149,4 +217,4 @@ function destroy(_client) {
     return;
 }
 
-module.exports = { setup, destroy, rebuildRolesOnStartup };
+module.exports = { setup, destroy, rebuildRolesOnStartup, deleteCreatedColorRoles };
