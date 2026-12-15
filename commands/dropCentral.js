@@ -95,7 +95,7 @@ function makeModal(id, title, fields) {
     const modal = new ModalBuilder().setCustomId(id).setTitle(title);
     for (const f of fields) {
         const input = new TextInputBuilder()
-            .setCustomId(f.id).setLabel(f.label).setStyle(f.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
+            .setCustomId(f.id).setLabel(String(f.label || 'Campo').slice(0, 45)).setStyle(f.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
             .setRequired(Boolean(f.required)).setMaxLength(f.max || 4000);
         if (f.value) input.setValue(String(f.value).slice(0, f.max || 4000));
         if (f.placeholder) input.setPlaceholder(f.placeholder);
