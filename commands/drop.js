@@ -746,7 +746,7 @@ async function createDropMsg(ctx, opts) {
         }
         return drop;
     } catch (e) {
-        console.error('[createDropMsg]', e?.message || e);
+        console.error('[createDropMsg] Falha ao criar drop:', e?.stack || e);
         try {
             if (opts.isSlash) {
                 await ctx.editReply({
