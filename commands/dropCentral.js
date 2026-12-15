@@ -131,7 +131,7 @@ module.exports = {
         }
         if (action === 'req') {
             return i.showModal(makeModal('dropcentral:savereq', 'Requisitos de participação', [
-                { id: 'requirements', label: 'Requisitos (vazio = nenhum)', value: data.config.requirements, paragraph: true, required: false, max: 1000, placeholder: 'Ex.: nível: 10; mensagens: 5; convites: 2; daily: sim; cargo: @cargo' }
+                { id: 'requirements', label: 'Requisitos (vazio = nenhum)', value: data.config.requirements, paragraph: true, required: false, max: 1000, placeholder: 'Ex.: nível: 10; mensagens: 5; convites: 2; conta: 7; daily: sim; <@&ID_DO_CARGO>' }
             ]));
         }
         if (action === 'publish') {
