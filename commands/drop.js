@@ -130,6 +130,8 @@ function buildEmbed(drop, guild, authorTag) {
         if (names.length) reqLines.push('• Cargo exigido: ' + names.join(', '));
     }
 
+    if (drop.centralRequirementsText) reqLines.push('• ' + String(drop.centralRequirementsText).slice(0, 900));
+
     const panelInfo = drops.formatDropPanelInfo(guild, guild.id, drop.extraEntries, drop.requirements, Boolean(drop.useSorteioModelConfig || drop.sorteioModelId), drop.sorteioModelId, drop.sorteioModelConfig);
     const vipBlock = panelInfo.vipLines.length ? '\n**Entradas extras**\n' + panelInfo.vipLines.join('\n') : '';
     const blockedBlock = panelInfo.blocked.length ? '\n**Não pode participar**\n' + panelInfo.blocked.map((b) => '• ' + b).join('\n') : '';
@@ -570,7 +572,8 @@ async function createDropMsg(ctx, opts) {
             blockedRoleIds: [...new Set([...baseBlockedRoles, ...(opts.blockedRoleId ? [opts.blockedRoleId] : [])].map(String))],
             ...(opts.minLevel ? { minLevel: opts.minLevel } : {}),
             ...(opts.minMessagesDay ? { minMessagesDay: opts.minMessagesDay } : {}),
-            ...(opts.minInvites ? { minInvites: opts.minInvites } : {})
+            ...(opts.minInvites ? { minInvites: opts.minInvites } : {}),
+            ...(Array.isArray(opts.requiredRoleIds) && opts.requiredRoleIds.length ? { requiredRoleIds: opts.requiredRoleIds.map(String) } : {})
         };
         if (conf.enabled === false) {
             const msg = '❌ Drops desativados no painel.';
@@ -654,7 +657,8 @@ async function createDropMsg(ctx, opts) {
                     blockedRoleIds: selectedSorteioModel.blockedRoleIds || []
                 } : null,
                 guildId: guild.id,
-                templateId: conf.templateId || 'default'
+                templateId: conf.templateId || 'default',
+                centralRequirementsText: opts.centralRequirementsText || ''
             },
             guild,
             author.tag
@@ -663,6 +667,8 @@ async function createDropMsg(ctx, opts) {
         let msg;
         try {
             msg = await channel.send({
+                content: opts.announceContent || undefined,
+                allowedMentions: opts.allowedMentions || { parse: [] },
                 embeds: [embed],
                 components: [joinRow('pending', 0)]
             });
@@ -690,6 +696,7 @@ async function createDropMsg(ctx, opts) {
             createdBy: author.id,
             createdByTag: author.tag,
             requirements,
+            centralRequirementsText: opts.centralRequirementsText || '',
             requireDaily: opts.requireDaily === true,
             extraEntries: effectiveExtraEntries,
             // Impede que regras antigas do painel/loja sejam reaplicadas neste drop.
