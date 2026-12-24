@@ -26,9 +26,10 @@ function getEnabled(guildId) {
     return Array.isArray(config && config.enabled) ? config.enabled : [];
 }
 function hasPermission(member) {
-    return Boolean(member && member.permissions &&
-        (member.permissions.has(PermissionFlagsBits.ManageGuild) ||
-         member.permissions.has(PermissionFlagsBits.Administrator)));
+    const permissions = member && member.permissions;
+    return Boolean(permissions && typeof permissions.has === 'function' &&
+        (permissions.has(PermissionFlagsBits.ManageGuild) ||
+         permissions.has(PermissionFlagsBits.Administrator)));
 }
 
 function makePanel(guildId, userId, selected) {
@@ -84,7 +85,7 @@ module.exports = {
     },
 
     async executeSlash(interaction) {
-        if (!interaction.inGuild() || !hasPermission(interaction.member)) {
+        if (!interaction.inGuild() || !hasPermission({ permissions: interaction.memberPermissions })) {
             return interaction.reply({ content: '❌ Você precisa da permissão Gerenciar servidor.', ephemeral: true });
         }
         return interaction.reply({
@@ -102,7 +103,7 @@ module.exports = {
         if (parts[0] !== 'seguranca' || guildId !== interaction.guildId) {
             return interaction.reply({ content: 'Este painel não pertence a este servidor.', ephemeral: true });
         }
-        if (ownerId !== interaction.user.id || !hasPermission(interaction.member)) {
+        if (ownerId !== interaction.user.id || !hasPermission({ permissions: interaction.memberPermissions })) {
             return interaction.reply({ content: '❌ Somente quem abriu o painel e possui Gerenciar servidor pode alterá-lo.', ephemeral: true });
         }
 
