@@ -71,6 +71,7 @@ module.exports = {
     name: 'seguranca',
     aliases: ['segurança'],
     description: 'Configurar a proteção do servidor',
+    rootSlash: true,
     data: new SlashCommandBuilder()
         .setName('seguranca')
         .setDescription('Abrir a central de segurança do servidor')
