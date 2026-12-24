@@ -42,7 +42,7 @@ function makePanel(guildId, userId, selected) {
         .addFields(
             { name: 'Sistemas selecionados', value: enabled.size + ' de ' + SYSTEMS.length, inline: true },
             { name: 'Escopo', value: 'Somente este servidor', inline: true },
-            { name: 'Importante', value: 'Alertas são enviados ao canal de sistema do servidor, quando disponível. Alguns recursos exigem permissões e intents do Discord.', inline: false }
+            { name: 'Importante', value: 'Marque Alertas de emergência para receber notificações. Anti-Raid, Anti-Nuke, Anti-Bot e Anti-Alt monitoram e alertam; não expulsam automaticamente. O bot precisa das permissões necessárias para cada ação.', inline: false }
         )
         .setFooter({ text: 'Aeternus Security • Configurações independentes por servidor' });
 
