@@ -32,6 +32,7 @@ function canSend(channel, me) {
 }
 
 async function alert(guild, text) {
+    if (!enabled(guild.id, 'emergencyAlerts')) return;
     try {
         const me = guild.members.me || await guild.members.fetchMe();
         const channel = guild.systemChannel || guild.channels.cache.find((c) => canSend(c, me));
@@ -148,10 +149,11 @@ async function handleAudit(entry, guild) {
     const webhookAction = [AuditLogEvent.WebhookCreate, AuditLogEvent.WebhookUpdate, AuditLogEvent.WebhookDelete].includes(action);
     const nukeAction = destructiveActions.has(action);
 
-    if (roleAction && !enabled(guild.id, 'protectRoles')) return;
-    if (channelAction && !enabled(guild.id, 'protectChannels')) return;
-    if (webhookAction && !enabled(guild.id, 'protectWebhooks')) return;
-    if (nukeAction && !enabled(guild.id, 'antiNuke') && !roleAction && !channelAction && !webhookAction) return;
+    const roleProtection = roleAction && enabled(guild.id, 'protectRoles');
+    const channelProtection = channelAction && enabled(guild.id, 'protectChannels');
+    const webhookProtection = webhookAction && enabled(guild.id, 'protectWebhooks');
+    const nukeProtection = nukeAction && enabled(guild.id, 'antiNuke');
+    if (!roleProtection && !channelProtection && !webhookProtection && !nukeProtection) return;
     if (!roleAction && !channelAction && !webhookAction && !nukeAction) return;
 
     const label = roleAction ? 'cargos' : channelAction ? 'canais' : webhookAction ? 'webhooks' : 'ações administrativas';
